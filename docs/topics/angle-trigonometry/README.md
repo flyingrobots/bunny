@@ -248,6 +248,17 @@ a small fraction of a unit more. The bound is checked in tests (see the test pla
 `f64` trigonometry, whose own error is about a million times smaller than one raw unit, and
 by a float-free `sin^2 + cos^2` identity check.
 
+AT-TP-040 measures both components returned by `FixedAngle::sin_cos` at all 4,194,304
+angles `raw = k × 2^42` for `0 ≤ k < 2^22`. On that grid the largest absolute error
+for each component is about **0.500046572 raw units**. The first sine witness is
+`0x3ee70c0000000000`, and the first cosine witness is `0x0118f40000000000`.
+The test prints the error rounded down to billionths of a raw unit. The contract for
+the full set of `2^64` raw angles is one raw unit. To reproduce the sampled maxima:
+
+```bash
+cargo test --locked -p bunny-num --test fixed_angle_sweep_tests -- --nocapture
+```
+
 Exact by construction:
 
 - `sin` and `cos` of every multiple of a quarter turn are exactly `0`, `1` or `-1`.
@@ -290,7 +301,6 @@ not deterministic across targets. Method, command and caveats are in the
 
 ## Non-Goals
 
-Not provided yet: tangent, a retained tool that sweeps the maximum `sin_cos` error,
-angle interpolation (#111), and rotation types (#109). Each needs its own error bound and
-golden vectors when it lands (flyingrobots/bunny#244). Rotation matrices from a `FixedAngle` are in
-[Rotation](../rotation/README.md).
+Not provided yet: tangent, angle interpolation (#111), and rotation types (#109). Each needs its own
+error bound and golden vectors when it lands (flyingrobots/bunny#244). Rotation matrices from
+a `FixedAngle` are in [Rotation](../rotation/README.md).

@@ -11,10 +11,12 @@ docs/topics/angle-trigonometry/README.md and its test-plan.md.
 Files edited:
 docs/topics/angle-trigonometry/test-plan.md,
 crates/bunny-num/tests/fixed_angle_sweep_tests.rs, crates/bunny-num/tests/ease_sine_tests.rs,
-crates/bunny-num/tests/sine_oracle/mod.rs
+crates/bunny-num/tests/sine_oracle/mod.rs, docs/topics/angle-trigonometry/README.md,
+docs/topics/ease/test-plan.md
 
 Topic docs:
-docs/topics/angle-trigonometry/test-plan.md adds planned AT-TP-040.
+The angle README gives the rerun command, sample domain, measured maxima and bound.
+AT-TP-040 maps to the retained sweep. The ease test plan names the shared oracle.
 
 Generated artifacts:
 None.
@@ -25,7 +27,8 @@ Code Dojo gates passed. The initial RED witness visited zero angles (expected 41
 The focused native sweep visited 4194304 distinct angles and reported the first maxima
 for sine and cosine at 0x3ee70c0000000000 and 0x0118f40000000000. Both are 500046572
 billionths of a raw unit when rounded down. A separate 65-digit decimal sine/cosine
-series reproduced the witness errors. Full implementation gates run through the hooks.
+series reproduced the witness errors. The six existing ease tests passed after sharing the oracle. The implementation
+commit passed its full native pre-commit hook.
 
 Known risks:
 The grid samples a finite number of binary angles. It cannot establish a tighter bound over every angle.
