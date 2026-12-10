@@ -12,6 +12,7 @@ This document defines how Bunny proves the [angle and trigonometry contract](REA
 - `atan` of a single ratio, `asin`, `acos` and the signed conversions out
   (`to_turns_signed`, `to_degrees_signed`, `to_radians_signed`, flyingrobots/bunny#244):
   domain, bounds, exact cases, identities, relation to the unsigned forms and golden bits
+- checked tangent over the full signed representable range, including both pole boundaries
 
 ## Test Goals
 
@@ -24,7 +25,7 @@ This document defines how Bunny proves the [angle and trigonometry contract](REA
 
 ## Non-Goals
 
-- Tangent and a retained `sin_cos` error sweep tool (not implemented).
+- A retained `sin_cos` error sweep tool is a separate slice.
 - Timing; see the performance chapter.
 
 ## Requirements
@@ -55,6 +56,7 @@ contract graph consumed by `cargo run --locked -p xtask -- topic-docs`.
 | AT-REQ-024 | `asin(x) + acos(x)` is exactly a quarter turn, `asin(-x)` is `asin(x).wrapping_neg()` and `acos(-x)` is `HALF_TURN - acos(x)`, bit for bit; `asin` is in `[-1/4, 1/4]` turn read as signed and `acos` in `[0, 1/2]`. | `README.md#asin-and-acos` |
 | AT-REQ-025 | `to_turns_signed`, `to_degrees_signed` and `to_radians_signed` read the raw angle as a signed `i64`, turn `[-1/2, 1/2)`, and round the exact signed value once to Q32.32 with ties to even: turns and degrees correctly rounded, radians within `1/2 + 2^-30` raw units. | `README.md#signed-conversions-out` |
 | AT-REQ-026 | Below a half turn each signed conversion equals the unsigned one bit for bit; from a half turn up, turns and degrees are exactly `1.0` and `360` less and radians `26_986_075_409` or `26_986_075_410` raw units less; and each signed conversion of `a.wrapping_neg()` is the negation of that of `a`, except at the half turn. | `README.md#signed-conversions-out` |
+| AT-REQ-030 | Checked tangent accepts exactly the finite in-range values, is within one Q32.32 raw unit, and has identical bits on every supported target. | `README.md#checked-tangent` |
 
 ```toml
 [[requirement]]
@@ -161,6 +163,11 @@ status = "active"
 id = "AT-REQ-026"
 summary = "The signed conversions equal the unsigned ones below a half turn, differ by one full turn from it up (radians by 26 986 075 409 or 26 986 075 410 raw), and are odd except at the half turn."
 status = "active"
+
+[[requirement]]
+id = "AT-REQ-030"
+summary = "Checked tangent accepts exactly the finite in-range values, is within one Q32.32 raw unit, and has identical bits on every supported target."
+status = "active"
 ```
 
 ## Fixtures
@@ -202,6 +209,9 @@ an independent high-precision oracle when you do.
 | AT-TP-037 | Relation | AT-REQ-026, AT-REQ-025 | Bit equality with the unsigned conversions below a half turn and with them less a full turn from it up, negation symmetry, and the half turn reading as `-1/2` while one unit below it rounds to `+1/2`. | `crates/bunny-num/tests/fixed_angle_inverse_ratio_tests.rs::at_tp_037_signed_conversions_match_the_unsigned_ones_and_negation` |
 | AT-TP-038 | Golden vectors | AT-REQ-020, AT-REQ-022, AT-REQ-025, AT-REQ-008 | Raw results of `atan`, `asin`, `acos` and the signed conversions for listed inputs, each the correctly rounded value from a 60-digit decimal model. | `crates/bunny-num/tests/fixed_angle_inverse_ratio_tests.rs::at_tp_038_golden_vectors_are_bit_exact` |
 | AT-TP-039 | Mutation | AT-REQ-020, AT-REQ-021, AT-REQ-022, AT-REQ-024, AT-REQ-025 | Each rule broken on purpose makes at least one of AT-TP-030 to AT-TP-038 fail. | [Mutation checks](#mutation-checks) |
+| AT-TP-041 | Boundary | AT-REQ-030 | Q124 inverse cotangent of each signed output limit on both sides of both poles. | `crates/bunny-num/tests/fixed_angle_tangent_tests.rs::at_tp_041_exact_poles_and_signed_overflow_boundaries` |
+| AT-TP-042 | Golden vectors | AT-REQ-030 | Signed raw vector values independently checked with 85-digit decimal arithmetic. | `crates/bunny-num/tests/fixed_angle_tangent_tests.rs::at_tp_042_signed_golden_bits_symmetry_and_periodicity` |
+| AT-TP-043 | Oracle | AT-REQ-030 | Strict Q124 inverse brackets at every sample, including 129 ticks centered on the branch seam. | `crates/bunny-num/tests/fixed_angle_tangent_tests.rs::at_tp_043_stratified_angles_stay_inside_the_inverse_oracle_bracket` |
 
 ```toml
 [[case]]
@@ -446,6 +456,33 @@ artifact = "docs/topics/angle-trigonometry/test-plan.md#mutation-checks"
 oracle = "Each rule broken on purpose makes at least one of AT-TP-030 to AT-TP-038 fail."
 tier = "manual"
 status = "implemented"
+
+[[case]]
+id = "AT-TP-041"
+requirements = ["AT-REQ-030"]
+evidence = "test"
+test = "crates/bunny-num/tests/fixed_angle_tangent_tests.rs::at_tp_041_exact_poles_and_signed_overflow_boundaries"
+oracle = "Q124 inverse cotangent of each signed output limit on both sides of both poles."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "AT-TP-042"
+requirements = ["AT-REQ-030"]
+evidence = "test"
+test = "crates/bunny-num/tests/fixed_angle_tangent_tests.rs::at_tp_042_signed_golden_bits_symmetry_and_periodicity"
+oracle = "Signed raw vector values independently checked with 85-digit decimal arithmetic."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "AT-TP-043"
+requirements = ["AT-REQ-030"]
+evidence = "test"
+test = "crates/bunny-num/tests/fixed_angle_tangent_tests.rs::at_tp_043_stratified_angles_stay_inside_the_inverse_oracle_bracket"
+oracle = "Strict Q124 inverse brackets at every sample, including 129 ticks centered on the branch seam."
+tier = "fast"
+status = "implemented"
 ```
 
 ## Mutation Checks
@@ -544,16 +581,24 @@ bound. Of the `asin` and `acos` goldens, those whose exact angle is within `1/3`
 of an integer are forced to it; the others pin the kernel's bits, and at `-0.875` they are
 the other neighbour.
 
-## Checked tangent cases for issue 244
+## Checked tangent oracle
 
-- AT-TP-041: both exact poles, their neighbors, the last overflowing distance and the first
-  representable distance, on either side of each pole. An independent inverse-angle oracle
-  determines the overflow boundary separately for both signed output limits.
-- AT-TP-042: signed golden values, zero and all eighth turns, half-turn periodicity and
-  odd symmetry. Run the same vectors on native and WebAssembly.
-- AT-TP-043: compare returned results to the exact input angle through a high-precision
-  inverse oracle, at the approximation seam and over stratified and seeded angle distances.
-  The chapter must bound error over the entire encoded domain separately from sampled results.
+AT-TP-041 and AT-TP-043 compare the original angle to inverse cotangents computed with
+`angle_oracle`'s 124-fraction-bit arithmetic. The kernel uses neither the oracle's Machin
+formula nor its arctangent series. For a returned magnitude of `m` raw units, the input's
+radian pole distance must lie above inverse cotangent of `(m+1)/2³²` and, when `m > 1`,
+below inverse cotangent of `(m−1)/2³²`. The sign check and nonnegative exact magnitude
+give the lower bound directly for `m ≤ 1`. Both angle comparisons reserve 2⁻¹⁰⁶ radians
+for the oracle's own error **inside** the bracket. Separately, comparing with the exact
+positive or negative signed limit checks the return domain. The oracle retains the
+full Q124 angle even near a pole.
+
+AT-TP-042 pins signed outputs from an independent 85-digit decimal computation.
+AT-TP-043 checks the sign, odd symmetry and half-turn period across the full encoded
+domain using a fixed seed, stratified distances from the pole and 129 consecutive
+distances at each of the first finite distance, the algorithm seam and an eighth turn.
+The same tests run on the native determinism matrix and Headless Node/WebAssembly.
+The proof for untested inputs is in the [angle chapter](README.md#checked-tangent).
 
 ## Determinism Obligations And Evidence
 
