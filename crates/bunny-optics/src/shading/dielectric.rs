@@ -226,7 +226,10 @@ impl SurfaceHit {
     /// refracted unit vector, and clamped to `-1.0..=1.0`. The ray starts at the first point
     /// strictly on the far side of the triangle's exact plane, stepping one raw unit at a time
     /// from [`Self::point`] along the plane normal's dominant axis: at most five steps for a
-    /// hit the trace kernel reported. Query it with a minimum distance of zero.
+    /// hit the trace kernel reported. A hit built by [`Self::from_shape`] has no exact plane:
+    /// its ray starts `2 SHAPE_START_STEPS` steps from [`Self::point`], 8 raw units beyond
+    /// the hit point, and its side tests use the facing unit normal. Query it with a minimum
+    /// distance of zero.
     ///
     /// # Errors
     ///

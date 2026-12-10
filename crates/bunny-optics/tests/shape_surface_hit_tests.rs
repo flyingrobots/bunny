@@ -112,9 +112,9 @@ fn optics_tp_350_hand_derived_shape_hits_start_eight_raw_units_off_the_surface()
     // Three equal components tie: the lowest axis, x. y and z tie: y. A negative dominant
     // component steps toward minus.
     let toward_origin = ray([ONE; 3], [-ONE; 3]);
-    let tied = SurfaceHit::from_shape(vec3([0; 3]), unit([1, 1, 1]), &toward_origin);
+    let tied = SurfaceHit::from_shape(vec3([0; 3]), unit([ONE, ONE, ONE]), &toward_origin);
     assert_eq!(raw3(tied.expect("a start point").point()), [8, 0, 0]);
-    let tied = SurfaceHit::from_shape(vec3([0; 3]), unit([0, 1, 1]), &toward_origin);
+    let tied = SurfaceHit::from_shape(vec3([0; 3]), unit([0, ONE, ONE]), &toward_origin);
     assert_eq!(raw3(tied.expect("a start point").point()), [0, 8, 0]);
     let up = ray([0, 0, -ONE], [0, 0, ONE]);
     let below = SurfaceHit::from_shape(vec3([0; 3]), FixedUnitVec3::NEG_UNIT_Z, &up);
@@ -306,11 +306,21 @@ impl Seeds {
             [(near_side, Some(raw3(case.shape.point())), 1), (far_side, far, -1)]
         {
             let Some(point) = point.filter(|_| side != Side::Inside || large) else { continue };
-            let directions = self.directions(&frame, sign);
+            let mut directions = self.directions(&frame, sign);
+            directions.extend(toward_centre(point, case.centre));
             found.push(Start { side, point, centre: case.centre, radius: case.radius, directions });
         }
         found
     }
+}
+
+/// The direction from `point` straight at `centre`, its largest component exactly 1.0: the
+/// least clearance an outside start point has, at the longest direction for its normal. `None`
+/// at the centre.
+fn toward_centre(point: Raw3, centre: Raw3) -> Option<Raw3> {
+    let toward = [0, 1, 2].map(|i| i128::from(centre[i]) - i128::from(point[i]));
+    let largest = toward.iter().map(|c| c.abs()).max().filter(|m| *m > 0)?;
+    Some(toward.map(|c| i64::try_from(c * i128::from(ONE) / largest).expect("at most 1.0")))
 }
 
 /// `g(m) = |2^32 (s - c) + D m|^2 - 2^64 r^2` for the sphere `(c, r)`, exact: negative inside
@@ -378,6 +388,7 @@ fn check_starts(seed: u64, starts: &[Start], sides: &[Side], check: fn(&Start, R
     }
     let first = if sides.contains(&Side::Inside) { octave(INSIDE_RADIUS) } else { 0 };
     assert!(octaves.iter().skip(first).all(|n| *n >= 4), "an octave is missing: {found}");
+    println!("{sides:?}: {found}");
 }
 
 /// Builds `cases` hits of each face from `seed`.
@@ -594,4 +605,5 @@ fn optics_tp_357_light_samples_and_bounces_equal_a_triangle_hit_with_the_same_po
     let found = format!("{compared} hits, {lights_compared} lights, {disagreeing_sides} grazing");
     assert!(compared >= 500 && lights_compared >= 2_000, "too few comparisons: {found}");
     assert!(disagreeing_sides * 100 <= compared, "too many grazing hits: {found}");
+    println!("{found}");
 }

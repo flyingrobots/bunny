@@ -7,6 +7,7 @@ use bunny_query::{TraceRay, TriangleHit, TRACE_COORD_LIMIT_RAW};
 use super::frame::ShadingFrame;
 use super::light::{DirectionalLight, LightSample};
 use super::refusal::SecondaryRayError;
+use super::shape_hit::SHAPE_START_STEPS;
 use super::surface::TriangleSurface;
 use super::wide::{dot, narrow, pick, wide, Wide};
 use crate::point_at;
@@ -15,17 +16,22 @@ use crate::point_at;
 /// (see [`SurfaceHit::new`]).
 const MAX_STEPS: i128 = 2;
 
-/// Where a ray hit a triangle, prepared for the secondary rays that leave it.
+/// Where a ray hit a triangle ([`Self::new`]) or an analytic shape ([`Self::from_shape`]),
+/// prepared for the secondary rays that leave it.
 ///
 /// It holds the frame facing the incoming ray (the facing rule) and the start point shared by
 /// the shadow ray and the bounce ray (the self-intersection rule). See
-/// `docs/topics/optics/README.md#facing-and-secondary-rays`.
+/// `docs/topics/optics/README.md#facing-and-secondary-rays` and
+/// `docs/topics/optics/README.md#shape-surface-hits`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SurfaceHit {
     point: FixedVec3,
     frame: ShadingFrame,
+    /// The facing normal every side decision is made against: a triangle's exact plane normal,
+    /// or a shape's facing unit normal.
     plane: Wide,
-    offset: i128,
+    /// `plane . v0` for a triangle; `None` for a shape, which has no exact plane.
+    offset: Option<i128>,
     front_face: bool,
 }
 
@@ -88,7 +94,13 @@ impl SurfaceHit {
         let point = arrival_side(start, plane, offset)?;
         let inside = within(point, domain);
         let (frame, front_face) = (surface.facing_frame(hit.front_face), hit.front_face);
-        inside.then(|| Self { point: narrow(point), frame, plane, offset, front_face })
+        inside.then(|| Self {
+            point: narrow(point),
+            frame,
+            plane,
+            offset: Some(offset),
+            front_face,
+        })
     }
 
     /// The diagnostic path of [`Self::new`]: the same hit, with the reason for a refusal. Call
@@ -117,7 +129,18 @@ impl SurfaceHit {
             .ok_or(SecondaryRayError::HitPointUnrepresentable { distance })?;
         let point = narrow(diagnosed_start(start, plane, offset)?);
         let (frame, front_face) = (surface.facing_frame(hit.front_face), hit.front_face);
-        Ok(Self { point, frame, plane, offset, front_face })
+        Ok(Self { point, frame, plane, offset: Some(offset), front_face })
+    }
+
+    /// A shape hit from its parts: the start point, the facing frame, the facing unit normal
+    /// (widened) and the face. [`Self::try_from_shape`] is the only caller.
+    pub(super) const fn shape(
+        point: FixedVec3,
+        frame: ShadingFrame,
+        facing: Wide,
+        front_face: bool,
+    ) -> Self {
+        Self { point, frame, plane: facing, offset: None, front_face }
     }
 
     /// The start point of every secondary ray.
@@ -141,8 +164,10 @@ impl SurfaceHit {
 
     /// The start point of a ray that continues through the surface: `p - j e`, with `p` this
     /// hit's [`Self::point`], `e` one raw unit along the plane normal's dominant axis toward
-    /// the arrival side, and `j = floor((N . p - N . v0) / |N_k|) + 1` the fewest steps that
-    /// put it strictly on the far side of the triangle's exact plane.
+    /// the arrival side, and, for a triangle, `j = floor((N . p - N . v0) / |N_k|) + 1` the
+    /// fewest steps that put it strictly on the far side of the triangle's exact plane. For a
+    /// shape hit `j` is `2 SHAPE_START_STEPS`: as far beyond the hit point as [`Self::point`]
+    /// is before it (`bunny-shape-surface-hit/1`).
     ///
     /// For a hit the trace kernel reported, `p` is less than `9 |N_k| / 2` above the plane
     /// (plus `3 |N_k| / 2^32` for a `TraceRay::from_ray` direction with a component of
@@ -152,14 +177,19 @@ impl SurfaceHit {
     /// value is below `2^126`.
     pub(crate) fn far_point(&self) -> Wide {
         let (start, step) = (wide(self.point), dominant_step(self.plane));
-        let height = dot(self.plane, start) - self.offset;
+        let Some(offset) = self.offset else {
+            let steps = 2 * i128::from(SHAPE_START_STEPS);
+            return [0, 1, 2].map(|i| pick(start, i) - steps * pick(step, i));
+        };
+        let height = dot(self.plane, start) - offset;
         // `plane . step` is the dominant magnitude, positive for a triangle with area.
         let steps = height.checked_div(dot(self.plane, step)).unwrap_or(0) + 1;
         [0, 1, 2].map(|i| pick(start, i) - steps * pick(step, i))
     }
 
     /// The exact normal of the face the ray arrived on: `(v1 - v0) x (v2 - v0)`, negated for the
-    /// back face, each component below `2^83`. Every side decision is made against it.
+    /// back face, each component below `2^83`; for a shape hit, the facing unit normal. Every
+    /// side decision is made against it.
     pub(crate) const fn facing_normal(&self) -> Wide {
         self.plane
     }
@@ -243,7 +273,7 @@ pub fn within(point: Wide, limit: u128) -> bool {
 
 /// One raw unit along the axis of the largest `|plane_i|` (the lowest axis on a tie), with the
 /// sign of that component.
-fn dominant_step(plane: Wide) -> Wide {
+pub(super) fn dominant_step(plane: Wide) -> Wide {
     let [x, y, z] = plane.map(i128::unsigned_abs);
     let axis = if x >= y && x >= z {
         0

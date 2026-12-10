@@ -6,13 +6,15 @@ use core::fmt;
 use bunny_linalg::FixedVec3;
 use bunny_num::FixedQ32_32;
 
-/// Why [`super::SurfaceHit::try_new`], [`super::SurfaceHit::try_bounce_ray`],
+/// Why [`super::SurfaceHit::try_new`], [`super::SurfaceHit::try_from_shape`],
+/// [`super::SurfaceHit::try_bounce_ray`],
 /// [`super::SurfaceHit::try_specular_reflection`],
 /// [`super::SurfaceHit::try_dielectric_scatter`] or
 /// [`super::ShadingFrame::try_cosine_direction`] refused its input. Each variant carries the
 /// values the check saw.
 ///
-/// The `Option` forms ([`super::SurfaceHit::new`], [`super::SurfaceHit::bounce_ray`],
+/// The `Option` forms ([`super::SurfaceHit::new`], [`super::SurfaceHit::from_shape`],
+/// [`super::SurfaceHit::bounce_ray`],
 /// [`super::SurfaceHit::specular_reflection`], [`super::SurfaceHit::dielectric_scatter`],
 /// [`super::ShadingFrame::cosine_direction`]) return `None` exactly when these return an error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,7 +45,7 @@ pub enum SecondaryRayError {
     },
     /// The start point, after its step, is outside the trace domain (a coordinate magnitude of
     /// at least `TRACE_COORD_LIMIT_RAW`, 256 units). A hit the trace kernel reported reaches
-    /// this only on the domain's boundary.
+    /// this only on the domain's boundary; a shape hit, within its 8 steps of it.
     StartOutsideTraceDomain {
         /// The stepped start point.
         start: FixedVec3,
