@@ -35,10 +35,10 @@ A GitHub milestone with the same name as a Milestone issue is kept for filtering
 A task moves from the compiled frontier to a merged pull request in the steps below, and the plan is recompiled after each merge so the next task comes from a fresh frontier.
 
 1. Pick a task from the open frontier and confirm that no open pull request or branch already claims it.
-2. Create the task branch and open a draft pull request that closes the issue.
-3. Write the failing test, then implement until it passes.
+2. Create the task branch, commit and push the repo-respect receipt and the planned test-plan cases, and open a draft pull request that closes the issue.
+3. Write the failing test and show it failing, then implement until it passes and commit the passing change.
 4. Run the local gates and self-review.
-5. Undraft the pull request and wait for review and CI.
+5. Get a fresh-context review. Undraft the pull request once that review returns `READY`, the acceptance criteria hold and CI is green, then wait for the review bot.
 6. Merge, then recompile with `taskalisk plan`.
 
 Every loop must preserve repo truth. If a claim is not backed by implementation, tests, CI, or an explicit evidence artifact, it is not done.
@@ -59,7 +59,7 @@ Do not use agent prefixes in branch names, commit messages, or PR titles. Do not
 
 ## Drafts And Claims
 
-A draft pull request is Bunny's claim on a task. Open a draft pull request, with `Closes flyingrobots/bunny#N` in its body, before implementing a Taskalisk task, so the compiler marks the task as in flight. Undraft it only when the work is ready for review and the local gates pass. A pull request that does not come from the Taskalisk frontier is opened ready for review. This is the one case where Bunny wants a draft.
+A draft pull request is Bunny's claim on a task. Commit and push the receipt and the planned test-plan cases first, so the branch differs from `main`, then open a draft pull request with `Closes flyingrobots/bunny#N` in its body before implementing a Taskalisk task, so the compiler marks the task as in flight. Undraft it only after a fresh-context review returns `READY`, the acceptance criteria hold and CI is green. A pull request that does not come from the Taskalisk frontier is opened ready for review. This is the one case where Bunny wants a draft.
 
 ## Change Discipline
 
@@ -70,7 +70,7 @@ Each change follows the same steps, from a stated claim to a committed result, a
 3. Implement the smallest fix that satisfies the claim.
 4. Run focused verification first.
 5. Broaden verification when public APIs, shared contracts, or CI behavior changed.
-6. Commit each step as its own new commit.
+6. Commit the completed, passing change as its own new commit. The pre-commit hook runs the workspace tests, so the failing-test demonstration in step 2 stays uncommitted.
 
 Documentation-only changes still need verification: Markdown lint, diff checks, and source anchors where claims are factual. A change that skips a step has no evidence for its claim.
 
@@ -148,7 +148,7 @@ Findings are fixed with new commits. They are not hidden by softening the accept
 
 ## Pull Requests
 
-PRs should be ready for review, not drafts. A PR body must explain:
+A PR for a Taskalisk task starts as a draft claim and is undrafted for review as described above; any other PR is opened ready for review. A PR body must explain:
 
 * What changed.
 * Why it changed.

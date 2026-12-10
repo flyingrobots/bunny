@@ -37,12 +37,12 @@ A task you have checked this way is safe to claim.
 A task is worked on its own branch with a draft pull request, a failing test first, and the repository's gates before every push.
 
 1. Create a branch off `main` named `<type>/<issue>-<slug>`, for example `feat/149-2d-rays-polygons`. Never work in another agent's worktree and never push to `main`.
-2. Open a draft pull request with `Closes flyingrobots/bunny#N` in its body before you implement anything. In Bunny a trusted draft pull request is the claim that puts the task in flight, and it is the one case where a draft is wanted.
-3. Add the planned cases to the topic `test-plan.md` first, then write the failing test and show it failing for the intended reason. Implement until it passes. Never weaken, skip or delete a test to pass. If a test looks wrong, stop and say so.
-4. Update the topic `README.md` only once the behavior exists in `HEAD`.
-5. Add a repo-respect receipt with `cargo run --locked -p xtask -- repo-respect receipt <short-topic>`. Every non-merge commit carries a `Repo-Respect-Receipt:` trailer that names it.
+2. Add a repo-respect receipt with `cargo run --locked -p xtask -- repo-respect receipt <short-topic>` and the planned cases in the topic `test-plan.md`, then commit and push them. Every non-merge commit carries a `Repo-Respect-Receipt:` trailer that names the receipt. This first commit gives the branch a change, so a pull request can be opened.
+3. Open a draft pull request with `Closes flyingrobots/bunny#N` in its body before you implement anything. In Bunny a trusted draft pull request is the claim that puts the task in flight, and it is the one case where a draft is wanted.
+4. Write the failing test and show it failing for the intended reason, without committing it, then implement until it passes. Never weaken, skip or delete a test to pass. If a test looks wrong, stop and say so.
+5. Update the topic `README.md` only once the behavior exists in `HEAD`.
 6. Update `CHANGELOG.md` when the change is release-visible.
-7. Commit in small steps as new commits. After each push, comment on the pull request with what was pushed, written to a file and sent with `--body-file`.
+7. Commit each passing step as its own new commit. The pre-commit hook runs the workspace tests, so a commit with a failing test is rejected, and you never bypass the hook. After each push, comment on the pull request with what was pushed, written to a file and sent with `--body-file`.
 8. Run the gates before each push so the push is expected to pass. Run `cargo run --locked -p xtask -- code-dojo --all` for every change, and add `cargo run --locked -p xtask -- topic-docs` and `cargo run --locked -p xtask -- repo-respect check --staged` for documentation changes. Name any failure that already exists on `main` and cite its issue, and do not let it hide a failure your change introduced.
 
 A pull request that follows these steps arrives with its claim, its failing test and its gates already in place.

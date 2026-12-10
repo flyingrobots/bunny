@@ -568,9 +568,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * Planning: Bunny now plans its work with Taskalisk, and GitHub Issues are the
-  only plan. `ROADMAP.md`, `docs/BEARING.md` and `docs/goalposts/` are removed;
-  their live content moves to a ROADMAP issue, milestone issues and task issues
-  with `issue-dag/2` frontmatter. `AGENTS.md` is new and holds the rules for
+  only plan. `ROADMAP.md`, `docs/BEARING.md` and `docs/goalposts/` are removed.
+  Migrating their live content to a ROADMAP issue, milestone issues and task
+  issues with `issue-dag/2` frontmatter is still pending and follows in
+  separate GitHub changes. `AGENTS.md` is new and holds the rules for
   agents and contributors, including draft pull requests as the claim on a
   task. `docs/PROCESS.md` and `CONTRIBUTING.md` describe the Taskalisk
   workflow, and `.github/ISSUE_TEMPLATE/` holds the issue templates. The

@@ -68,4 +68,4 @@ Every rejection maps to one variant of the public error type. The public error m
 * `IndexOutOfBounds`
 * `IntegerOverflow`
 
-The malformed-input corpus covers every public error variant.
+The malformed-input corpus covers every public error variant except `IntegerOverflow`. No decoder test asserts it: the `u64::MAX` payload-length case in `crates/bunny-codec/tests/compressed_tests.rs` is rejected earlier as `InvalidPayloadLength`, so the offset arithmetic that raises `IntegerOverflow` has no direct witness yet.
