@@ -621,6 +621,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* Tooling: the `xtask` git helper now clears the inherited `GIT_DIR`,
+  `GIT_WORK_TREE` and `GIT_COMMON_DIR`. Before, a commit made from a linked
+  worktree ran the `xtask` fixture tests against the real repository: they
+  wrote stray commits and a fixture index into it, and set `core.bare`,
+  `user.name`, `user.email` and `commit.gpgsign` in the shared `.git/config`.
 * Docs: the optics chapter no longer repeats the `### Orthonormal Frame`
   heading (flyingrobots/bunny#346), and the release-packaging chapter says
   that packaging does not build documentation and names the gate step that
