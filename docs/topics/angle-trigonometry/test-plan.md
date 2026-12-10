@@ -24,7 +24,7 @@ This document defines how Bunny proves the [angle and trigonometry contract](REA
 
 ## Non-Goals
 
-- Tangent and a retained `sin_cos` error sweep tool (not implemented).
+- Tangent (not implemented).
 - Timing; see the performance chapter.
 
 ## Requirements
@@ -446,6 +446,14 @@ artifact = "docs/topics/angle-trigonometry/test-plan.md#mutation-checks"
 oracle = "Each rule broken on purpose makes at least one of AT-TP-030 to AT-TP-038 fail."
 tier = "manual"
 status = "implemented"
+[[case]]
+id = "AT-TP-040"
+requirements = ["AT-REQ-002"]
+evidence = "test"
+oracle = "Independent 124-bit Machin/Taylor sine over a uniform full-turn grid. Check both components, their maximum errors and the first witnesses."
+tier = "slow"
+status = "planned"
+
 ```
 
 ## Mutation Checks
