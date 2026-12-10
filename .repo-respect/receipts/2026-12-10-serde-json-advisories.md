@@ -42,7 +42,7 @@ Checks run:
 - Not run locally: `cargo deny check` (cargo-deny is not installed on this machine) and the WebAssembly steps. CI on the pull request is the evidence for those and for Clippy.
 
 Known risks:
-- `serde_json` 1.0.157 turns on its optional `foldhash` dependency under the `preserve_order` feature, which this workspace enables. `foldhash` 0.2.0 was already in the lockfile through `hashbrown` 0.16.1; it now also builds wherever `serde_json` does, including under the `wasm-bindgen-test` development dependency of the core crates.
+- `serde_json` 1.0.157 turns on its optional `foldhash` dependency under its `preserve_order` feature. In this workspace `wesley-core` (a dependency of `bunny-wesley` alone) is what enables `preserve_order`, so the new edge is active in builds that include it: `bunny-wesley` and workspace-wide builds, where Cargo unifies features. It is not active where `serde_json` comes in only through the `wasm-bindgen-test` development dependency of a core crate built alone, such as `wasm-pack test --node crates/bunny-num`. `foldhash` 0.2.0 was already in the lockfile through `hashbrown` 0.16.1.
 - `serde_json` 1.0.157 declares `rust-version` 1.71, below the pinned 1.96.0. The local runs used 1.100.1, so CI is the first build on the pinned toolchain.
 - The yanked `pin-project-lite` 0.2.17 warning stays: it is out of scope in flyingrobots/bunny#524 and does not fail the gate.
 
