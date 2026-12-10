@@ -544,6 +544,17 @@ bound. Of the `asin` and `acos` goldens, those whose exact angle is within `1/3`
 of an integer are forced to it; the others pin the kernel's bits, and at `-0.875` they are
 the other neighbour.
 
+## Checked tangent cases for issue 244
+
+- AT-TP-041: both exact poles, their neighbors, the last overflowing distance and the first
+  representable distance, on either side of each pole. An independent inverse-angle oracle
+  determines the overflow boundary separately for both signed output limits.
+- AT-TP-042: signed golden values, zero and all eighth turns, half-turn periodicity and
+  odd symmetry. Run the same vectors on native and WebAssembly.
+- AT-TP-043: compare returned results to the exact input angle through a high-precision
+  inverse oracle, at the approximation seam and over stratified and seeded angle distances.
+  The chapter must bound error over the entire encoded domain separately from sampled results.
+
 ## Determinism Obligations And Evidence
 
 `sin_cos` uses only integer arithmetic on a table computed at compile time by integer code:
