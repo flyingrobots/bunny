@@ -49,19 +49,18 @@ The repo is organized around narrow crates:
 * Ingress APIs reject invalid or non-finite data before it enters deterministic
   geometry paths.
 * Library crates do not panic on malformed caller input.
-* Public claims in roadmap and signpost documents must be backed by code, tests,
+* Public claims in documents and issues must be backed by code, tests,
   CI, or explicit evidence artifacts.
 
-## Signposts
+## Where things live
 
 | Document | Responsibility |
 | --- | --- |
 | `README.md` | Public project entry point |
 | `CODE_STANDARDS.md` | Determinism and Rust quality rules |
-| `ROADMAP.md` | Versioned releases, goalposts, and slice state |
+| `AGENTS.md` | Rules for agents and contributors |
 | `docs/VISION.md` | Long-lived purpose and boundaries |
-| `docs/BEARING.md` | Durable release posture, next step, and watchpoints |
-| `docs/PROCESS.md` | How work moves from goalpost to merge |
+| `docs/PROCESS.md` | How work is planned with Taskalisk and moves to merge |
 | `docs/TESTING.md` | Required verification strategy and commands |
 
 ## Near Horizon

@@ -56,7 +56,8 @@ evidence exist.
 | [`MATH_GEOMETRY_CAPABILITY_MAP.md`](MATH_GEOMETRY_CAPABILITY_MAP.md) | Bunny's durable math/geometry ownership boundary, non-goals, missing surface, and build order. |
 | [`CODE_DOJO.md`](CODE_DOJO.md) | Local and CI quality gate behavior. |
 | [`TESTING.md`](TESTING.md) | Repository-level test and validation commands. |
-| [`PROCESS.md`](PROCESS.md) | Goalpost delivery loop, review discipline, documentation source-of-truth rules, and release publication flow. |
+| [`PROCESS.md`](PROCESS.md) | Taskalisk planning, delivery loop, review discipline, documentation source-of-truth rules, and release publication flow. |
+| [`../AGENTS.md`](../AGENTS.md) | Rules for agents and contributors working on Bunny. |
 
 ## Topic Folder Standard
 
@@ -73,7 +74,7 @@ Recommended files:
 | `rationale.md` | Optional | Durable tradeoffs and rejected approaches that still help maintainers. |
 
 The topic `README.md` is the chapter. It answers "what is true now?" Historical
-design documents, issues, pull requests, and goalpost notes may explain why that
+design documents, issues, and pull requests may explain why that
 truth changed, but they are not competing current references.
 
 ## Historical Records
@@ -81,8 +82,6 @@ truth changed, but they are not competing current references.
 | Location | Role |
 | --- | --- |
 | [`design/`](design/) | Historical design decisions and proposal-era notes. |
-| [`goalposts/`](goalposts/) | Delivery evidence for completed goalposts. |
-| [`../ROADMAP.md`](../ROADMAP.md) | Versioned delivery plan and GitHub issue anchors. |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Release chronology. |
 
 Historical records may be corrected when factually wrong. When a historical

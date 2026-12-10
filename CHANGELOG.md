@@ -567,6 +567,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* Planning: Bunny now plans its work with Taskalisk, and GitHub Issues are the
+  only plan. `ROADMAP.md`, `docs/BEARING.md` and `docs/goalposts/` are removed.
+  Migrating their live content to a ROADMAP issue, milestone issues and task
+  issues with `issue-dag/2` frontmatter is still pending and follows in
+  separate GitHub changes. `AGENTS.md` is new and holds the rules for
+  agents and contributors, including draft pull requests as the claim on a
+  task. `docs/PROCESS.md` and `CONTRIBUTING.md` describe the Taskalisk
+  workflow, and `.github/ISSUE_TEMPLATE/` holds the issue templates. The
+  compressed mesh byte profile that lived in the v0.4.0 GP3 goalpost note is
+  now `docs/topics/compressed-mesh/profile-v1.md`, and the code and tests that
+  cite it point there.
 * The lockfile takes `serde_json` 1.0.157 (was 1.0.150) to clear
   RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659, which failed
   `cargo deny check` in Code Dojo. No other package version moves; with

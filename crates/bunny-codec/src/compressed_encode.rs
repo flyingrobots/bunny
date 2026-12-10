@@ -1,7 +1,7 @@
 //! Encoder for the Bunny compressed mesh profile v1.
 //!
 //! The profile is the one `decode_compressed_mesh` reads, documented in
-//! `docs/goalposts/v0.4.0-gp3.md` and `docs/topics/compressed-mesh/`.
+//! `docs/topics/compressed-mesh/profile-v1.md` and `docs/topics/compressed-mesh/`.
 
 mod error;
 mod plan;

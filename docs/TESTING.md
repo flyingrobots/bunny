@@ -18,7 +18,7 @@ the roadmap says are complete.
 
 ## Required Local Gates
 
-Run the Code Dojo gate before opening or updating a goalpost PR:
+Run the Code Dojo gate before opening or updating a PR:
 
 ```bash
 cargo run --locked -p xtask -- code-dojo --all
@@ -87,7 +87,6 @@ Source files stay small. Public behavior is tested through integration tests:
 | `crates/<crate>/src/` | Library implementation |
 | `crates/<crate>/tests/` | Public API and regression tests |
 | `crates/<crate>/examples/` | Runnable examples, each pinned by a test module that `--all-targets` runs |
-| `docs/goalposts/` | Acceptance evidence and completion notes |
 | `.github/workflows/code-dojo.yml` | Code Dojo, cross-platform, and WASM enforcement |
 | `.github/workflows/release.yml` | crates.io release publication |
 | `.githooks/` | Repo-local pre-commit, commit-msg, and pre-push hooks |

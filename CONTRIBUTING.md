@@ -35,7 +35,7 @@ That means Bunny separates four kinds of information:
 
 The most important rule is that current truth must not describe future behavior.
 If a feature is planned but not implemented, it belongs in a test plan, issue,
-design note, roadmap slice, or pull request. The living reference only changes
+design note, task issue, or pull request. The living reference only changes
 after the behavior and evidence exist.
 
 ## Where Documentation Lives
@@ -51,12 +51,10 @@ concept, like a chapter in a technical book.
 | `docs/topics/<topic>/architecture.md` | Optional structure, data flow, and module boundaries when the topic is large enough. |
 | `docs/topics/<topic>/rationale.md` | Optional still-relevant tradeoffs and rejected alternatives. |
 | `docs/design/` | Historical proposal-era design documents. |
-| `docs/goalposts/` | Delivery evidence for completed goalposts. |
 | `docs/README.md` | The documentation spine and topic index. |
-| `docs/PROCESS.md` | The delivery loop, review discipline, and release workflow. |
-| `ROADMAP.md` | Release train, goalposts, and GitHub issue anchors. |
+| `docs/PROCESS.md` | Planning with Taskalisk, the delivery loop, review discipline, and release workflow. |
+| `AGENTS.md` | Rules for agents and contributors, including Taskalisk workers and the draft pull request that claims a task. |
 | `CHANGELOG.md` | Release-visible changes. |
-| `docs/BEARING.md` | Durable release posture and watchpoints. |
 
 For example, `docs/topics/coordinate-law/README.md` states Bunny's current
 coordinate conventions. Its sibling `test-plan.md` records the requirements,
@@ -78,8 +76,8 @@ For meaningful behavior changes, use this sequence:
    `HEAD`.
 6. Mark the planned cases as implemented and record the actual test names,
    fixture paths, doctests, or artifact anchors.
-7. Update `CHANGELOG.md`, `ROADMAP.md`, or `docs/BEARING.md` when the change is
-   release-visible or changes the project posture.
+7. Update `CHANGELOG.md` when the change is release-visible. Planning state
+   lives in GitHub issues, not in files.
 
 Small fixes can scale this down, but they should still preserve the same shape:
 make the claim clear, add or identify evidence, implement the change, and keep
@@ -119,8 +117,7 @@ Do not update a living `README.md` to describe intended behavior before code and
 tests exist. That turns the current reference into a proposal and makes the docs
 lie on `main`.
 
-Do not bury durable behavior only in an issue, RFC, pull request, or goalpost
-note. Those are useful history, but they are not the current contract.
+Do not bury durable behavior only in an issue, RFC, or pull request. Those are useful history, but they are not the current contract.
 
 Do not leave planned or blocked test cases vague. A future maintainer should be
 able to tell what evidence would close the gap.
@@ -150,13 +147,13 @@ Run focused checks first, then broaden as the change becomes ready for handoff.
 For documentation-only changes, start with:
 
 ```bash
-markdownlint-cli2 CONTRIBUTING.md CHANGELOG.md docs/**/*.md README.md ROADMAP.md
+markdownlint-cli2 CONTRIBUTING.md CHANGELOG.md docs/**/*.md README.md AGENTS.md
 git diff --check
 cargo run --locked -p xtask -- topic-docs
 cargo run --locked -p xtask -- repo-respect check --staged
 ```
 
-Before opening or updating a goalpost pull request, run the full local gate:
+Before opening or updating a pull request, run the full local gate:
 
 ```bash
 cargo run --locked -p xtask -- code-dojo --all

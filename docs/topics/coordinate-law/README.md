@@ -14,7 +14,7 @@ or viewport values.
 
 This is a living topic chapter, not a historical design proposal.
 
-Design notes, goalpost documents, issues, and pull requests may explain why a
+Design notes, issues, and pull requests may explain why a
 choice was made. This file states the current contract. Any pull request that
 changes Bunny's coordinate behavior must update this file and
 [`test-plan.md`](test-plan.md) in the same change or explicitly state why the
