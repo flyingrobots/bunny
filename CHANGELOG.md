@@ -567,6 +567,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* The lockfile takes `serde_json` 1.0.157 (was 1.0.150) to clear
+  RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659, which failed
+  `cargo deny check` in Code Dojo. No other package version moves; with
+  `preserve_order` on, `serde_json` now also links `foldhash` 0.2.0, which the
+  lockfile already held. No published crate's dependency requirements changed.
+  Closes flyingrobots/bunny#524.
+
 * `bunny-optics` docs (flyingrobots/bunny#299): the optics chapter now says the
   facing guarantee `d . N < 0` is about the exact plane normal, not the frame's
   rounded unit normal (a grazing witness has `d . n = +65 823 548` raw squared);
