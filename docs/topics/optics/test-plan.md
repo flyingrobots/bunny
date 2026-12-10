@@ -94,6 +94,13 @@ This plan covers `PinholeCamera`, `CameraSpec`, `PixelSample`, `CameraError`,
   against integer bounds of the exact formula, the direction against a model
   of the published listing, the mirror limit with derived bounds, a
   white-furnace table, and counts of what the seeded generator reaches.
+- the surface hit of an analytic shape `bunny-shape-surface-hit/1`
+  (`SurfaceHit::from_shape`, `try_from_shape`, `SHAPE_START_STEPS`,
+  `SHAPE_SURFACE_HIT_ID`): hand-derived start points and the refusal, the
+  start point's distance from a sphere on both sides against the sphere
+  kernel and an exact rational oracle on seeded hits of every admitted
+  radius, the start point's bound against the exact hit point, and the light
+  sample and bounce against a triangle hit with the same point and frame.
 
 The projection matrices themselves (flyingrobots/bunny#201, #202) are tested
 in their own chapters; this plan uses them only in the round trip. Rough transmission,
@@ -736,6 +743,36 @@ status = "active"
 id = "OPTICS-REQ-168"
 summary = "The positive-forward corner check with the thin-lens forward margin decides acceptance: a level 2 by 2 camera with tangent 1 and focus distance 1 raw is accepted at shift 29 with aperture 2^28 - 1 raw, and refused with ThinLensError::Unrepresentable at aperture 2^28 raw, whose components fit at shift 30."
 status = "active"
+
+[[requirement]]
+id = "OPTICS-REQ-180"
+summary = "SurfaceHit::from_shape(point, normal, ray), for a hit point, the unit outward normal n and the arriving ray with direction d: the hit faces the outside exactly when d . n <= 0 (exact, raw), and its frame is ShadingFrame::new(n), flipped when it faces the inside; with e one raw unit along the axis of the facing normal's largest component magnitude (the lowest axis on a tie), with that component's sign, the start point is point + 8 e (SHAPE_START_STEPS = 8) and the far-side start point of a refracted ray is point - 8 e; from_shape returns None, and try_from_shape SecondaryRayError::StartOutsideTraceDomain, exactly when the start point is outside the trace domain."
+status = "active"
+
+[[requirement]]
+id = "OPTICS-REQ-181"
+summary = "For a sphere hit (point = point_at(ray, hit.distance) and normal = hit.normal() of TraceRay::hit_sphere), every coordinate of the start point and of the far-side start point is within |d_i| + 1/2 raw units of the exact hit point o + d t, with |d_i| the direction component's magnitude as a value (the floored distance is less than one raw unit below t) and 1/2 the rounding of point_at, except on one axis, where it is within |d_i| + 1/2 + 8: at most 9.5 + 2^-32 raw units on any axis."
+status = "active"
+
+[[requirement]]
+id = "OPTICS-REQ-182"
+summary = "For a sphere hit that faces the outside, of any admitted radius (1 raw unit to 2^40 - 1), the start point is outside the sphere by more than 8 / sqrt(3) - sqrt(3) / 2 - 10^-8 raw units (above 3.75), so a ray from it in any direction, every direction of the outward hemisphere included, has no point on or inside the sphere at a parameter of at most 2 raw units (the direction is at most sqrt(3) (1 + 2^-32) long): hit_sphere with t_min = 0 and t_max = 1 raw unit reports no hit."
+status = "active"
+
+[[requirement]]
+id = "OPTICS-REQ-183"
+summary = "For a sphere hit that faces the inside, the far-side start point is outside the sphere by more than 2.02 raw units, for every admitted radius; for a radius of at least 256 raw units, the start point of a hit that faces the inside and the far-side start point of a hit that faces the outside are inside the sphere by more than sqrt(3) (1 + 2^-32) raw units. Either way a ray from that point in any direction stays strictly on its side of the sphere for parameters up to 1 raw unit: hit_sphere with t_min = 0 and t_max = 0 reports no hit."
+status = "active"
+
+[[requirement]]
+id = "OPTICS-REQ-184"
+summary = "A shape hit and a triangle hit with the same start point, frame and face give the same bounce_ray for every sample and the same light_sample for every directional light on which their side tests agree (toward_light . n and toward_light . N, with n the facing unit normal and N the triangle's exact facing plane normal, both positive or both not), bit for bit."
+status = "active"
+
+[[requirement]]
+id = "OPTICS-REQ-185"
+summary = "SHAPE_SURFACE_HIT_ID is bunny-shape-surface-hit/1, and the optics chapter names the functions and constant it covers."
+status = "active"
 ```
 
 ## Fixtures
@@ -970,6 +1007,23 @@ texture coordinates they give, and the difference of the neighbour's and the
 hit's over their common denominator, rounded to nearest with ties to even by
 bisection on the integer `r` with `r (2 y) <= 2 x + y`. It refuses and
 reports unbounded results by its own tests on `D . N` and `(v0 - O) . N`.
+
+### The Sphere Segment Oracle
+
+`crates/bunny-optics/tests/shape_surface_hit_tests.rs` decides whether a
+segment of a ray meets a sphere in exact big integers (the shared
+`tests/exact` module), sharing no arithmetic with the sphere kernel. For a
+ray from `s` along the raw direction `D`, a sphere with centre `c` and raw
+radius `r`, and a parameter of `m` raw units, the point is inside, on or
+outside the sphere as `g(m) = |2^32 (s - c) + D m|^2 - 2^64 r^2` is negative,
+zero or positive. `g` is a convex quadratic, so a segment `0 <= m <= M` from
+an outside point stays strictly outside when `g(0) > 0` and either the
+quadratic's vertex is outside the segment and `g(M) > 0`, or its minimum
+`g(0) - (2^32 (s - c) . D)^2 / |D|^2` is positive (compared after
+multiplying by `|D|^2`); a segment from an inside point stays strictly
+inside when `g(0) < 0` and `g(M) < 0`. The same `g` on the arriving ray
+brackets the exact root: it changes sign between the reported distance and
+one raw unit more.
 
 ### The GGX Oracles
 
@@ -3173,6 +3227,87 @@ artifact = "docs/topics/optics/test-plan.md#orthographic-and-safeguard-mutation-
 oracle = "Four safeguards of basis.rs, plane.rs and thin_lens.rs broken on purpose; each fails a case of camera_safeguard_tests.rs, and the three forward-check mutations fail no pinhole case."
 tier = "manual"
 status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-350"
+requirements = ["OPTICS-REQ-180", "OPTICS-REQ-185"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_350_hand_derived_shape_hits_start_eight_raw_units_off_the_surface"
+oracle = "Hand-derived: the unit sphere at the origin hit from (0, 0, 4) along -z faces the outside, with point (0, 0, 1), start (0, 0, 1 + 8 raw) and a refracted ray of equal indices from (0, 0, 1 - 8 raw); hit from its centre along +x it faces the inside, with the flipped frame and start x = 1 - 8 raw; a normal with three equal components steps along x, one with equal y and z along y, and -z along -z; d . n = 0 faces the outside; an outside-facing hit at x = 2^40 - 8 raw with normal +x is refused with StartOutsideTraceDomain and one at 2^40 - 9 starts at 2^40 - 1; SHAPE_SURFACE_HIT_ID."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-351"
+requirements = ["OPTICS-REQ-182"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_351_the_sphere_kernel_finds_no_hit_near_an_outside_start"
+oracle = "The sphere kernel itself: hit_sphere(0, 1 raw) from the start point of seeded outside-facing hits on spheres of radius 1 raw unit to 2^40 - 1 (every power of two), along the frame's cosine-map directions, uniform directions of the outward hemisphere, directions 2^-20 to 2^-12 of grazing and the direction straight at the centre with a component of exactly 1.0 (the least clearance), reports no hit: 5 750 directions from 1 149 starts on the committed seed, at least 13 starts in every radius octave from 2^0 to 2^39 (at least 4 required); the seed is printed."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-352"
+requirements = ["OPTICS-REQ-182"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_352_the_exact_oracle_finds_no_point_on_the_sphere_near_an_outside_start"
+oracle = "The sphere segment oracle on the corpus of OPTICS-TP-351: every segment 0 <= m <= 2 raw stays strictly outside the sphere, in exact big integers (5 750 directions on the committed seed)."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-353"
+requirements = ["OPTICS-REQ-183"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_353_the_sphere_kernel_finds_no_hit_at_distance_zero_from_either_far_or_inside_start"
+oracle = "The sphere kernel itself: hit_sphere(0, 0) reports no hit from the far-side start point (a refracted ray's origin, equal indices) of seeded inside-facing hits of every radius, and from the start point of inside-facing hits and the far-side start point of outside-facing hits on spheres of radius 256 raw units and more, along seeded directions on the start point's side and straight at the centre: 15 385 directions on the committed seed, at least 22 starts in every octave and both sides reached; the seed is printed."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-354"
+requirements = ["OPTICS-REQ-183"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_354_the_exact_oracle_keeps_far_and_inside_starts_on_their_side"
+oracle = "The sphere segment oracle on the corpus of OPTICS-TP-353: every segment 0 <= m <= 1 raw stays strictly on the start point's side of the sphere (15 385 directions on the committed seed)."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-355"
+requirements = ["OPTICS-REQ-182", "OPTICS-REQ-183"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_355_both_oracles_agree_from_a_fresh_seed"
+oracle = "OPTICS-TP-351 to OPTICS-TP-354 from a seed drawn per run and printed in every failure."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-356"
+requirements = ["OPTICS-REQ-181"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_356_the_start_points_lie_within_the_derived_bound_of_the_exact_hit"
+oracle = "The sphere segment oracle brackets the exact root between the reported distance T and T + 1 raw (a sign change of g, exact); every coordinate of the start point and the far-side start point is within the bound derived from that case's rounding (|D_i| / 2^32 + 1/2 raw, plus 8 on at most one axis) of the exact point at both ends of the bracket, so of the exact hit point between them; on seeded hits of both faces and every radius: 5 864 points on the committed seed, the largest excess over |d_i| + 1/2 is 34 359 536 476 / 2^32 raw (just under the 8 steps), against the bound 8 * 2^32; the worst is printed."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-357"
+requirements = ["OPTICS-REQ-184"]
+evidence = "test"
+test = "crates/bunny-optics/tests/shape_surface_hit_tests.rs::optics_tp_357_light_samples_and_bounces_equal_a_triangle_hit_with_the_same_point_and_normal"
+oracle = "A triangle hit built through TriangleSurface, hit_triangle and SurfaceHit::new, on the seeded triangle translated so that its start point is the shape hit's: its point, frame and face equal the shape hit's (checked), and light_sample for seeded directional lights on which the side tests agree and bounce_ray for seeded samples are equal, bit for bit: 1 017 hits and 4 068 lights and samples on the committed seed, no hit whose faces disagree (at most 1 % allowed) and no light skipped for its side test."
+tier = "fast"
+status = "implemented"
+
+[[case]]
+id = "OPTICS-TP-358"
+requirements = ["OPTICS-REQ-180", "OPTICS-REQ-182", "OPTICS-REQ-183", "OPTICS-REQ-184"]
+evidence = "manual-audit"
+artifact = "docs/topics/optics/test-plan.md#shape-hit-mutation-checks"
+oracle = "Eight mutations of shape_hit.rs and hit.rs, made on purpose in a container copy; each fails a case of shape_surface_hit_tests.rs, and the restored source passes."
+tier = "manual"
+status = "implemented"
 ```
 
 ## Mutation Checks
@@ -3298,6 +3433,33 @@ the crate.
 | The highest axis on a tie (`>` for `>=` in `dominant_step`) | The lowest axis on a tie | OPTICS-TP-087 (the octahedron witness), OPTICS-TP-088 (every case), OPTICS-TP-089, OPTICS-TP-090 |
 | The step against the facing normal's sign | Steps go toward the arrival side | OPTICS-TP-046, OPTICS-TP-047, OPTICS-TP-048, OPTICS-TP-050, OPTICS-TP-053, OPTICS-TP-054, OPTICS-TP-060, OPTICS-TP-061, OPTICS-TP-079, OPTICS-TP-081, OPTICS-TP-083, OPTICS-TP-085, OPTICS-TP-087 to OPTICS-TP-090; also OPTICS-TP-062, OPTICS-TP-064 |
 | A point on the plane accepted (`>= offset` for `> offset`) | Strictly on the arrival side | OPTICS-TP-046, OPTICS-TP-047, OPTICS-TP-048, OPTICS-TP-050, OPTICS-TP-053, OPTICS-TP-054, OPTICS-TP-060, OPTICS-TP-087 to OPTICS-TP-090 |
+
+### Shape-Hit Mutation Checks
+
+Each rule of `bunny-shape-surface-hit/1` was broken on purpose in a container
+copy of `crates/bunny-optics/src/shading/shape_hit.rs` or `hit.rs`, with the
+shading sources touched before the build, and
+`crates/bunny-optics/tests/shape_surface_hit_tests.rs` was run. The restored
+source passed all eight tests.
+
+| Mutation | Rule broken | Failing cases |
+| --- | --- | --- |
+| `SHAPE_START_STEPS = 2` | 8 steps | OPTICS-TP-350 to OPTICS-TP-355 |
+| `SHAPE_START_STEPS = 5` | 8 steps | OPTICS-TP-350 to OPTICS-TP-355 |
+| `SHAPE_START_STEPS = 6` | 8 steps | OPTICS-TP-350 |
+| `SHAPE_START_STEPS = 7` | 8 steps | OPTICS-TP-350 |
+| `d . n < 0` for `d . n <= 0` | A ray along the surface faces the outside | OPTICS-TP-350 |
+| The facing normal never negated | Steps go toward the facing side | OPTICS-TP-350, OPTICS-TP-353 to OPTICS-TP-355, OPTICS-TP-357 |
+| The frame never flipped | The frame faces the arriving ray | OPTICS-TP-350, OPTICS-TP-353 to OPTICS-TP-355, OPTICS-TP-357 |
+| The far-side start one `SHAPE_START_STEPS` from `point()` | The far side is 8 beyond the hit point | OPTICS-TP-350, OPTICS-TP-353 to OPTICS-TP-355 |
+
+_Table: shape-hit mutations and the cases that fail on each._
+
+With 6 or 7 steps the start point is still more than `(2K - 3) / 6` raw
+units of parameter from the sphere (1.5 and 1.83): a hit at distance 1 then
+needs an unlucky rounding of every coordinate at once, which the seeded
+cases do not reach, so only the hand-derived case pins the count. Five steps
+and fewer fail the sphere cases.
 
 ### Overflow-Guard Mutation Checks
 
