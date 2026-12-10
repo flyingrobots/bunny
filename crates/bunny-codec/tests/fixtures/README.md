@@ -29,7 +29,7 @@ are a canonical binary little-endian fixture derived from the official Stanford
 `canonical_compressed_triangle.bunny.hex` is a generated Bunny-native compressed
 mesh profile v1 fixture:
 
-* Generated locally for GP3 on 2026-06-15 from the documented
+* Generated locally for the v0.4.0 compressed mesh decoder on 2026-06-15 from the documented
   `docs/topics/compressed-mesh/profile-v1.md` byte profile.
 * Magic bytes are `BUNNYQZ!`, version is `1`, index width is `16`, flags are
   `0`, vertex count is `3`, triangle count is `1`, and payload length is `24`.
