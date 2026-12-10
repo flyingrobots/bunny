@@ -2,14 +2,14 @@
 
 Bunny plans its work with [Taskalisk](https://github.com/flyingrobots/taskalisk). GitHub Issues are the only plan: there is no roadmap, backlog or status file in the repository. One issue is one independently mergeable change, and one pull request closes it.
 
-## Planning With Taskalisk
+## Planning with Taskalisk
 
 Bunny's plan is a set of GitHub issues in a fixed hierarchy: one ROADMAP issue, a milestone issue for each release train, and the task issues inside each milestone. Each issue declares its place and its prerequisites in `issue-dag/2` frontmatter, and Taskalisk compiles those declarations into a graph, ranks the tasks that are ready, and proposes a batch that can run in parallel. Table 1 shows how each Taskalisk concept appears in Bunny.
 
 | Taskalisk concept | In Bunny |
 | --- | --- |
 | ROADMAP | One container issue titled `ROADMAP`. Its children are milestones. |
-| Milestone | One container issue titled `Milestone: NAME` for each release train, such as `Milestone: v0.8.0 Collision and Contact`. Its children are tasks, and a task belongs to one milestone. |
+| Milestone | One container issue titled `Milestone: NAME` for one achievement, which in Bunny is the scope of a release, such as `Milestone: v0.8.0 Collision and Contact`. It is not Taskalisk's Release container. Its children are tasks, and a task belongs to one milestone. |
 | Workstream | An informal container issue titled `Workstream: NAME`. It replaces the old goalposts as a grouping and has no roadmap role. |
 | Task | One issue filed from a template in `.github/ISSUE_TEMPLATE/`, with its prerequisites in `.blocked_by`. |
 | Evidence | A test, command, CI result, fixture or doc anchor that proves a claim. |
@@ -30,7 +30,7 @@ Taskalisk changes issues in two ways only: `taskalisk edit` records one `.blocke
 
 A GitHub milestone with the same name as a Milestone issue is kept for filtering and release notes, and the Milestone issue is the plan. In short, the issues are the plan, and the commands above are how you read and change it.
 
-## Operating Loop
+## Operating loop
 
 A task moves from the compiled frontier to a merged pull request in the steps below, and the plan is recompiled after each merge so the next task comes from a fresh frontier.
 
@@ -57,11 +57,11 @@ _Table 2. Branch patterns. A task branch names its issue, which is how a reader 
 
 Do not use agent prefixes in branch names, commit messages, or PR titles. Do not rebase, amend or force-push. Resolve divergence with a merge. These are contributor rules verified during review and handoff; they are not presented as local hook guarantees.
 
-## Drafts And Claims
+## Drafts and claims
 
 A draft pull request is Bunny's claim on a task. Commit and push the receipt and the planned test-plan cases first, so the branch differs from `main`, then open a draft pull request with `Closes flyingrobots/bunny#N` in its body before implementing a Taskalisk task, so the compiler marks the task as in flight. Undraft it only after a fresh-context review returns `READY`, the acceptance criteria hold and CI is green. A pull request that does not come from the Taskalisk frontier is opened ready for review. This is the one case where Bunny wants a draft.
 
-## Change Discipline
+## Change discipline
 
 Each change follows the same steps, from a stated claim to a committed result, and documentation-only changes follow them too.
 
@@ -130,7 +130,7 @@ Every pull request must add or update a repo-respect receipt under `.repo-respec
 cargo run --locked -p xtask -- repo-respect receipt <short-topic>
 ```
 
-Receipts are historical evidence and are never rewritten. Older receipts link to files that no longer exist, such as `ROADMAP.md` and `docs/goalposts/`, and those dead links are expected.
+Every section of the generated receipt (Task, Files read, Files edited, Topic docs, Generated artifacts, Checks run, Known risks and Human reviewer) must be filled in, or the commit-msg hook rejects the commit. Receipts are historical evidence and are never rewritten. Older receipts link to files that no longer exist, such as `ROADMAP.md` and `docs/goalposts/`, and those dead links are expected.
 
 Local hooks check staged Rust policy, commit subject shape, universal repo-respect receipt trailers, branch receipt coverage, topic documentation contract metadata, and the full pre-push quality gate. The full gate runs workspace tests, doctests, topic-docs, and repo-respect checks. The hooks are guardrails; CI remains the final merge gate.
 

@@ -98,7 +98,7 @@ that builds it for `thumbv7em-none-eabihf`, a target with no `std`.
   the 2D queries of `bunny-planar/1` are methods on the 2D types here.
 * `bunny-broadphase` owns BVH and sweep-and-prune acceleration structures.
 * Future collision, swept-volume, and richer shape coverage is tracked in
-  the GitHub roadmap rather than claimed as current `bunny-geom` behavior.
+  GitHub issues rather than claimed as current `bunny-geom` behavior.
 
 ## Examples
 

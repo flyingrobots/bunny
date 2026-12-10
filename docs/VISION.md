@@ -49,10 +49,10 @@ The repo is organized around narrow crates:
 * Ingress APIs reject invalid or non-finite data before it enters deterministic
   geometry paths.
 * Library crates do not panic on malformed caller input.
-* Public claims in roadmap and signpost documents must be backed by code, tests,
+* Public claims in documents and issues must be backed by code, tests,
   CI, or explicit evidence artifacts.
 
-## Signposts
+## Where things live
 
 | Document | Responsibility |
 | --- | --- |

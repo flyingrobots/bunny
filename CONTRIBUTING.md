@@ -35,7 +35,7 @@ That means Bunny separates four kinds of information:
 
 The most important rule is that current truth must not describe future behavior.
 If a feature is planned but not implemented, it belongs in a test plan, issue,
-design note, roadmap slice, or pull request. The living reference only changes
+design note, task issue, or pull request. The living reference only changes
 after the behavior and evidence exist.
 
 ## Where Documentation Lives
@@ -53,7 +53,7 @@ concept, like a chapter in a technical book.
 | `docs/design/` | Historical proposal-era design documents. |
 | `docs/README.md` | The documentation spine and topic index. |
 | `docs/PROCESS.md` | Planning with Taskalisk, the delivery loop, review discipline, and release workflow. |
-| `AGENTS.md` | Rules for agents and contributors, including Taskalisk workers. |
+| `AGENTS.md` | Rules for agents and contributors, including Taskalisk workers and the draft pull request that claims a task. |
 | `CHANGELOG.md` | Release-visible changes. |
 
 For example, `docs/topics/coordinate-law/README.md` states Bunny's current

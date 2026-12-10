@@ -52,7 +52,7 @@ Bounds use `FixedAabb3::try_new`; inverted min/max bounds are rejected. Flat axe
 
 The accepted decode path performs zero heap allocations after warm-up, because the decoder borrows from the caller's bytes instead of copying them. `decode_compressed_mesh` returns a borrowed `CompressedMesh<'_>` view. The view borrows the vertex and triangle byte sections from the caller-owned input, validates all indices before returning, and exposes typed `bunny-mesh` records through checked accessors.
 
-A native allocation witness proves the zero-allocation claim. The decoder deliberately does not expose typed slices, because doing that over arbitrary byte input would require `unsafe`. In short, the decoder borrows, validates every index up front, and hands back checked accessors instead of typed slices.
+The native test `parsers_allocate_zero_times_after_warm_up` in `crates/bunny-codec/tests/ply_allocation_tests.rs` witnesses the zero-allocation claim for `decode_compressed_mesh`. The decoder deliberately does not expose typed slices, because doing that over arbitrary byte input would require `unsafe`. In short, the decoder borrows, validates every index up front, and hands back checked accessors instead of typed slices.
 
 ## Canonical errors
 

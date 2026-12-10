@@ -57,6 +57,7 @@ evidence exist.
 | [`CODE_DOJO.md`](CODE_DOJO.md) | Local and CI quality gate behavior. |
 | [`TESTING.md`](TESTING.md) | Repository-level test and validation commands. |
 | [`PROCESS.md`](PROCESS.md) | Taskalisk planning, delivery loop, review discipline, documentation source-of-truth rules, and release publication flow. |
+| [`../AGENTS.md`](../AGENTS.md) | Rules for agents and contributors working on Bunny. |
 
 ## Topic Folder Standard
 
@@ -81,8 +82,6 @@ truth changed, but they are not competing current references.
 | Location | Role |
 | --- | --- |
 | [`design/`](design/) | Historical design decisions and proposal-era notes. |
-| [`PROCESS.md`](PROCESS.md) | How work is planned (Taskalisk), delivered and released. |
-| [`../AGENTS.md`](../AGENTS.md) | Rules for agents and contributors working on Bunny. |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Release chronology. |
 
 Historical records may be corrected when factually wrong. When a historical

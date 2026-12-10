@@ -1,7 +1,7 @@
 # Bunny Technical Teardown
 
 This document is a current, compact orientation map for the Bunny workspace. It
-does not replace `CHANGELOG.md` or the GitHub roadmap; those remain the source
+does not replace `CHANGELOG.md` or the GitHub issues; those remain the source
 of truth for version history and completion claims.
 
 ## System Shape
@@ -120,5 +120,5 @@ Bunny owns portable deterministic graphics primitives. It does not own:
 * Unity runtime state, browser compatibility quirks, or app lifecycle policy.
 
 Future matrices, transforms, quaternions, collision, visibility, optics, SIMD,
-fixtures, and adapter work is tracked on the GitHub roadmap and described in
+fixtures, and adapter work is tracked in GitHub issues and described in
 `docs/MATH_GEOMETRY_CAPABILITY_MAP.md`.

@@ -55,7 +55,7 @@ distance overflows; every previously reported hit is bit-identical. The rest of
 the 0.7 milestone (quaternions, interpolation and curves, robust predicates,
 shapes, topology, mass properties) ships in later `0.7.x` releases.
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes and the [ROADMAP issue on GitHub](https://github.com/flyingrobots/bunny/issues?q=is%3Aissue+ROADMAP+in%3Atitle) for the remaining release train. Bunny plans its work with Taskalisk, as [the process page](docs/PROCESS.md#planning-with-taskalisk) explains.
+See [CHANGELOG.md](CHANGELOG.md) for release notes and the [GitHub issues and milestones](https://github.com/flyingrobots/bunny/issues) for the remaining release train. Bunny plans its work with Taskalisk, as [the process page](docs/PROCESS.md#planning-with-taskalisk) explains.
 
 ## What Bunny Provides
 

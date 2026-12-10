@@ -10,7 +10,7 @@ use crate::{FixedMat4Row, FixedVec3};
 /// row and `C` is the zero-based column. Multiplication treats vectors as
 /// column vectors. This type intentionally exposes checked matrix-matrix
 /// multiplication first; point, vector, normal, projection, and viewport
-/// helpers are added by later transform-specific roadmap slices.
+/// helpers are added by later transform-specific tasks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FixedMat4 {
     rows: (FixedMat4Row, FixedMat4Row, FixedMat4Row, FixedMat4Row),

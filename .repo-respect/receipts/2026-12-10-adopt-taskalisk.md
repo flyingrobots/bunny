@@ -9,6 +9,7 @@ Taskalisk skill templates (`templates/issue/`), `taskalisk plan` and `taskalisk 
 GitHub issues #167 to #183 and the open issue list
 
 Files edited:
+
 - `.github/ISSUE_TEMPLATE/bug.md`
 - `.github/ISSUE_TEMPLATE/config.yml`
 - `.github/ISSUE_TEMPLATE/decision.md`
