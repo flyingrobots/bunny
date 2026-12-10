@@ -9,7 +9,9 @@ crates/bunny-num/tests/fixed_angle_tests.rs, crates/bunny-num/tests/ease_sine_te
 docs/topics/angle-trigonometry/README.md and its test-plan.md.
 
 Files edited:
-docs/topics/angle-trigonometry/test-plan.md
+docs/topics/angle-trigonometry/test-plan.md,
+crates/bunny-num/tests/fixed_angle_sweep_tests.rs, crates/bunny-num/tests/ease_sine_tests.rs,
+crates/bunny-num/tests/sine_oracle/mod.rs
 
 Topic docs:
 docs/topics/angle-trigonometry/test-plan.md adds planned AT-TP-040.
@@ -18,7 +20,12 @@ Generated artifacts:
 None.
 
 Checks run:
-Planned: topic-docs, repo-respect check --staged, code-dojo --all, and the focused sweep test.
+Claim: topic-docs and repo-respect check --staged passed. The pre-commit and pre-push
+Code Dojo gates passed. The initial RED witness visited zero angles (expected 4194304).
+The focused native sweep visited 4194304 distinct angles and reported the first maxima
+for sine and cosine at 0x3ee70c0000000000 and 0x0118f40000000000. Both are 500046572
+billionths of a raw unit when rounded down. A separate 65-digit decimal sine/cosine
+series reproduced the witness errors. Full implementation gates run through the hooks.
 
 Known risks:
 The grid samples a finite number of binary angles. It cannot establish a tighter bound over every angle.
