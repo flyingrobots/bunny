@@ -24,7 +24,7 @@ This document defines how Bunny proves the [angle and trigonometry contract](REA
 
 ## Non-Goals
 
-- Tangent and a retained `sin_cos` error sweep tool (not implemented).
+- Tangent (not implemented).
 - Timing; see the performance chapter.
 
 ## Requirements
@@ -202,6 +202,7 @@ an independent high-precision oracle when you do.
 | AT-TP-037 | Relation | AT-REQ-026, AT-REQ-025 | Bit equality with the unsigned conversions below a half turn and with them less a full turn from it up, negation symmetry, and the half turn reading as `-1/2` while one unit below it rounds to `+1/2`. | `crates/bunny-num/tests/fixed_angle_inverse_ratio_tests.rs::at_tp_037_signed_conversions_match_the_unsigned_ones_and_negation` |
 | AT-TP-038 | Golden vectors | AT-REQ-020, AT-REQ-022, AT-REQ-025, AT-REQ-008 | Raw results of `atan`, `asin`, `acos` and the signed conversions for listed inputs, each the correctly rounded value from a 60-digit decimal model. | `crates/bunny-num/tests/fixed_angle_inverse_ratio_tests.rs::at_tp_038_golden_vectors_are_bit_exact` |
 | AT-TP-039 | Mutation | AT-REQ-020, AT-REQ-021, AT-REQ-022, AT-REQ-024, AT-REQ-025 | Each rule broken on purpose makes at least one of AT-TP-030 to AT-TP-038 fail. | [Mutation checks](#mutation-checks) |
+| AT-TP-040 | Error sweep | AT-REQ-002 | Every 2^42-th angle of a full turn; compare both signed components against an independent Q124 oracle and reproduce the two first maximum witnesses. | `crates/bunny-num/tests/fixed_angle_sweep_tests.rs::at_tp_040_full_turn_error_sweep_reproduces_both_witnesses` |
 
 ```toml
 [[case]]
@@ -446,6 +447,15 @@ artifact = "docs/topics/angle-trigonometry/test-plan.md#mutation-checks"
 oracle = "Each rule broken on purpose makes at least one of AT-TP-030 to AT-TP-038 fail."
 tier = "manual"
 status = "implemented"
+[[case]]
+id = "AT-TP-040"
+requirements = ["AT-REQ-002"]
+evidence = "test"
+oracle = "Independent 124-bit Machin/Taylor sine over a uniform full-turn grid. Check both components, their maximum errors and the first witnesses."
+test = "crates/bunny-num/tests/fixed_angle_sweep_tests.rs::at_tp_040_full_turn_error_sweep_reproduces_both_witnesses"
+tier = "slow"
+status = "implemented"
+
 ```
 
 ## Mutation Checks
@@ -543,6 +553,22 @@ request. Every `atan` and signed golden is the correctly rounded value and force
 bound. Of the `asin` and `acos` goldens, those whose exact angle is within `1/3` of a unit
 of an integer are forced to it; the others pin the kernel's bits, and at `-0.875` they are
 the other neighbour.
+
+## Oracle For The Full-Turn Error Sweep
+
+AT-TP-040 calls the public kernel for every sample, including each quadrant. The oracle
+in `crates/bunny-num/tests/sine_oracle/mod.rs` computes quarter-wave sine independently
+from Machin’s formula for π and a Taylor series with 124 fractional bits. Complementary
+angles give cosine, and quarter-turn identities give the signs. The sweep compares
+signed components before taking absolute errors. Ties go to the smallest unsigned input.
+
+The largest loss in the oracle comes from truncating π before multiplying by the
+quarter-wave position (at most `2^32`), below `2^-60` raw units from this step.
+The remaining series and fixed-point roundings are far below a billionth of a raw unit.
+As a separate check at the two recorded maxima, a 65-digit decimal series gives
+`4293409282.50004657213872307064985123312856…` raw units and the kernel returns
+`4293409282`. The test pins the first witnesses and their errors floored to nano-raw
+units. Its sample set contains no angles between adjacent grid points.
 
 ## Determinism Obligations And Evidence
 
