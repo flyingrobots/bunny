@@ -289,7 +289,7 @@ pub(crate) const fn round_shift_right_u128(value: u128, shift: u32) -> u128 {
     }
 }
 
-const fn rounded_abs_quotient(abs_numer: i128, abs_denom: i128) -> i128 {
+pub(crate) const fn rounded_abs_quotient(abs_numer: i128, abs_denom: i128) -> i128 {
     let abs_q = abs_numer / abs_denom;
     let abs_r = abs_numer % abs_denom;
     round_tie_to_even(abs_q, abs_r, abs_denom)

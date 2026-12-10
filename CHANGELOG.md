@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* `bunny-num`: `FixedAngle::tan()` returns a checked Q32.32 tangent within one raw unit.
+  It returns `None` at a pole or when the mathematical result is out of range.
+  Refs flyingrobots/bunny#244.
+
 * `bunny-geom`: 2D ray queries and point in polygon under `bunny-planar/1`, a
   second slice of flyingrobots/bunny#149. `FixedRay2::intersects_aabb`,
   `intersects_circle` and `intersects_segment` decide a closed hit exactly on

@@ -283,6 +283,99 @@ The table is computed at compile time by an integer Taylor series with 62 fracti
 starting from `round(π/2 × 2^62)`. No floating point is involved at build time or at run
 time, and there is no generator script or checked-in table to keep in sync.
 
+## Checked tangent
+
+`FixedAngle::tan()` returns `Option<FixedQ32_32>`. Its argument is the **exact encoded
+angle**, with one turn equal to 2⁶⁴ ticks. It returns `None` at either pole and whenever
+the exact tangent is outside [−2³¹, 2³¹−2⁻³²]. Every other input returns a value within
+one Q32.32 raw unit (2⁻³²) of the mathematical tangent. The same input gives the same raw
+bits on every supported target. Correct rounding for every input is outside this contract.
+
+Reduce the input modulo a half turn. Let `d` be its unsigned distance in ticks from the
+quarter-turn pole, and let `x = (π/2) d / 2⁶²`. Then the magnitude is cot(x), the sign
+is negative after the pole, and the result repeats every half turn. At a multiple of a
+half turn the result is exactly zero. At the odd eighth turns the numerator and
+denominator are identical, so the magnitude is exactly one.
+
+### Which inputs overflow
+
+For `d = 0` the tangent is undefined. For positive distances cot(x) strictly decreases.
+Two adjacent integer inputs therefore suffice to certify the entire remaining domain.
+The intervals below enclose **2³² cot(x) − 2⁶³** in raw output units.
+
+| Distance from pole (ticks) | Lower bound | Upper bound |
+| ---: | ---: | ---: |
+| 1,367,130,551 | 1,031,294,321 | 1,031,294,323 |
+| 1,367,130,552 | −5,715,224,527 | −5,715,224,525 |
+
+These bounds can be reproduced with rational operations. Bound π between
+3.14159265358979323846264338327950288 and that number plus 10⁻³⁵. For example, bound each
+arctangent in Machin's identity, π = 16 atan(1/5) − 4 atan(1/239), between its 32-term
+alternating sum and the sum with its next term. Substitute the upper and lower endpoints
+for `x` into `1/x − x/2 ≤ cot(x) ≤ 1/x`. The first inequality follows from
+`cos(x) ≥ 1 − x²/2` and `sin(x) ≤ x` at these two small angles. The second follows from
+`tan(x) ≥ x`. Scale by 2³², subtract 2⁶³ and round the interval endpoints outward.
+The first row exceeds even the negative output's magnitude limit; the second is below
+the positive limit by billions of raw units. Both signs therefore have the same first
+finite distance, 1,367,130,552. An approximation error below one raw unit cannot cause
+the checked narrowing to fail for an accepted input.
+
+### Finite values near a pole
+
+For `d ≤ 2⁵⁶` (`x ≤ π/128`) compute `1/x − x/3 − x³/45`. The omitted magnitude is at
+most `(2 x⁵ / 945) / (1 − (x/π)²)`, or **0.080963 raw units** after scaling by 2³².
+To obtain the bound, expand each denominator of the cotangent partial fractions as a
+geometric series. The first three coefficients of the correction to `1/x` are 1/3,
+1/45 and 2/945, and the ratio of successive terms in each series is at most (x/π)².
+See [NIST DLMF 4.22.3](https://dlmf.nist.gov/4.22.E3).
+
+Keep 16 guard bits below a raw unit. The reciprocal uses the existing rounded integer
+`C = round(2⁹⁶/(2π))`: the guarded quotient is `floor(2¹⁶ C / d)`.
+In raw units its error is at most `1/(2d) + 2⁻¹⁶`. The angle uses
+`floor(d × round((π/2) 2⁶²) / 2⁶²)` as a Q62 integer, with error below two Q62 units.
+Each Q62 product discards less than one Q62 unit. Since x < 1/40, forming x² then x³
+gives errors below two Q62 units each. Dividing x and x³ by 3 and 45 discards less than
+one Q62 unit each. The combined correction error is below three Q62 units before the
+shift to the guard precision, which costs less than a further 2⁻¹⁶ raw units.
+Thus arithmetic adds less than 0.000031 raw units before rounding. Rounding the guarded
+difference to nearest adds at most 0.5. The full error here is **less than 0.582 raw units**.
+
+### Finite values away from a pole
+
+For larger `d`, compute sin(x) and sin(π/2−x) separately with the existing integer
+`taylor_sin_q62` kernel. Scale the numerator by 2³² and round the quotient to nearest
+with ties to even. The public Q32.32 sine and cosine are never divided.
+
+A conservative absolute error bound on each sine is ε = 256 × 2⁻⁶². To see this, first
+fix the Q62 input. Its square is below 2.5 and truncating that square loses less than
+one Q62 unit. Each Taylor term is the preceding term times the square divided by
+`k = (n+1)(n+2) ≥ 6`, with alternating sign. The propagated term error is at most
+2.5/6 times the preceding error. The exact preceding term at the quantized angle has
+magnitude below 1.571. Errors from the approximate square, the product shift and integer
+division contribute less than `1 + (1.571 + 1)/6` Q62 units per step. Induction gives less than 2.5 Q62 units of error
+per term. For an integer term of magnitude `m ≥ 2`, the next magnitude is at most
+`floor((2.5m + 1)/6) ≤ m/2`; a term of magnitude one becomes zero. Starting below 2⁶³
+there are at most 64 nonzero terms. The computed sine of zero is zero. For a positive
+quantized argument the nonzero terms alternate signs, start positive, and decrease in
+magnitude. Each positive term outweighs the following negative term, so their sum is
+positive. In particular, the numerator supplied to the unsigned-magnitude quotient
+routine is nonnegative. Once the computed term is zero the alternating
+Taylor tail is at most the first omitted exact term, below 2.5 Q62 units. Summation is
+exact, and the input conversion contributes less than two more units because sine is
+1-Lipschitz. This gives less than 256 units in total.
+
+The exact denominator `s = sin(x)` exceeds 0.0245 since
+`sin(π/128) ≥ π/128 − (π/128)³/6`. The computed denominator is positive. With numerator
+magnitude at most one, the quotient error before rounding is at most
+`2³² ε (1+s) / (s(s−ε)) < 0.000407` raw units. Final rounding adds at most 0.5. This
+bound includes the first tick above 2⁵⁶, while the near-pole bound includes 2⁵⁶ itself.
+
+All intermediate operations fit in 128 bits. The scaled reciprocal numerator is below
+2¹¹⁰; its positive correction is smaller than the reciprocal. Angle products are below
+2¹²⁵. The largest Taylor product is below 1.571³ × 2¹²⁴ < 2¹²⁶, and the sine
+quotient's shifted numerator is below 2⁹⁶. Applying the quadrant sign preserves the
+error and exact representability.
+
 ## Trade-offs
 
 | Choice | Benefit | Cost |
@@ -301,6 +394,6 @@ not deterministic across targets. Method, command and caveats are in the
 
 ## Non-Goals
 
-Not provided yet: tangent, angle interpolation (#111), and rotation types (#109). Each needs its own
-error bound and golden vectors when it lands (flyingrobots/bunny#244). Rotation matrices from
-a `FixedAngle` are in [Rotation](../rotation/README.md).
+Angle interpolation is outside this chapter. For scalar interpolation see
+[Fixed-point interpolation](../lerp/README.md). Rotation matrices from a `FixedAngle` are
+in [Rotation](../rotation/README.md).
