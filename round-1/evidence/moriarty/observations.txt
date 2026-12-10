@@ -1,0 +1,30 @@
+Saved observations (Moriarty, case bunny-pr525-r1-e88716d). All commands run 2026-12-10, cwd irrelevant (absolute paths).
+
+1. serde_json manifest diff, registry sources 1.0.150 vs 1.0.157 (diff of Cargo.toml):
+   - 1.0.150: preserve_order = ["indexmap", "std"]; indexmap dependency with default features.
+   - 1.0.157: preserve_order = ["indexmap", "alloc", "dep:foldhash"]; foldhash "0.2" optional, default-features=false; indexmap default-features=false; dev-dep version bump only otherwise.
+2. serde_json 1.0.157 src/map.rs: with std, BuildHasherImpl = std RandomState; without std, foldhash::fast::RandomState.
+   serde_json src/ser.rs is byte-identical between 1.0.150 and 1.0.157 (diff -rq lists de, error, lexical/math, lib, map, number, raw, read, value/mod only).
+3. crates.io sparse index (https://index.crates.io/se/rd/serde_json): 1.0.157 is the highest 1.0.15x/16x version, yanked=false, rust_version 1.71,
+   cksum debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc (equals Cargo.lock at head).
+4. rustsec/advisory-db crates/serde_json holds exactly RUSTSEC-2026-0649, -0650, -0659. 0659: patched >= 1.0.156.
+5. cargo update --manifest-path <basecopy>/Cargo.toml -p serde_json --dry-run:
+     Locking 1 package to highest compatible version
+     Updating serde_json v1.0.150 -> v1.0.157
+   Same with --precise 1.0.157.
+   basecopy = cp -R of the head checkout with Cargo.lock replaced by `git show b0d82a4d:Cargo.lock`; diff vs head lock shows only the serde_json block (version, checksum, + "foldhash 0.2.0").
+6. compare_trees.sh (in parent dir) results; per-scenario files in this directory (*.base.txt / *.head.txt):
+   workspace-host (--workspace --all-features): only serde_json version line differs; features identical alloc,default,indexmap,preserve_order,std.
+   workspace-wasm (--workspace --target wasm32-unknown-unknown): same.
+   wesley-alone (-p bunny-wesley): serde_json gains feature "alloc" (was default,indexmap,preserve_order,std); a second serde_core v1.0.228 unit gains "alloc" (new line "serde_core v1.0.228 alloc,result,std").
+   num-wasm-alone (-p bunny-num --target wasm32): serde_json alloc only both sides; no foldhash in the tree.
+   gpu-alone (-p bunny-gpu): serde_json default,std both sides.
+   serde_core 1.0.228: alloc = [], std = []; lib.rs `#[cfg(feature = "alloc")] extern crate alloc;`.
+7. CI: run 48492023040 (Code Dojo, head 0513d8d, same Cargo.lock as e88716d) log lines:
+     1594: advisories ok, bans ok, licenses ok, sources ok
+     1546: warning[yanked] pin-project-lite (expected, out of scope)
+     5593: Code Dojo: full gate clean
+   Determinism jobs show rustc 1.96.0.
+   Run 48495986304 at e88716d: in progress at time of review (Determinism ubuntu/macos SUCCESS; Dojo, Windows, WebAssembly IN_PROGRESS).
+8. Failing run 48480514043 job 148926657608: the only error[...] lines are the three serde_json vulnerabilities.
+9. git diff --stat 0513d8d e88716d: receipt only, 1 line.

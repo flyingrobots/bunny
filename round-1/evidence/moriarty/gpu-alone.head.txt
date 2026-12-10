@@ -1,0 +1,77 @@
+arrayvec v0.7.8 
+autocfg v1.5.1 
+bit-set v0.9.1 
+bit-vec v0.9.1 
+bitflags v2.13.0 std
+block-buffer v0.10.4 
+block2 v0.6.2 alloc,default,std
+bunny-gpu v0.1.0 
+bunny-num v0.7.1 default,std
+bytemuck v1.25.2 bytemuck_derive,derive,extern_crate_alloc,min_const_generics
+bytemuck_derive v1.12.1 (proc-macro) 
+cfg_aliases v0.2.2 
+cfg-if v1.0.4 
+codespan-reporting v0.13.1 
+cpufeatures v0.2.17 
+crypto-common v0.1.7 std
+digest v0.10.7 alloc,block-buffer,core-api,default,std
+document-features v0.2.12 (proc-macro) default
+equivalent v1.0.2 
+foldhash v0.2.0 
+generic-array v0.14.7 more_lengths
+half v2.7.1 num-traits
+hashbrown v0.16.1 default-hasher,inline-more
+hashbrown v0.17.1 
+hex v0.4.3 alloc,default,std
+hexf-parse v0.2.1 
+indexmap v2.14.0 
+itoa v1.0.18 
+libc v0.2.186 default,std
+libm v0.2.16 arch,default
+litrs v1.0.1 
+lock_api v0.4.14 atomic_usize,default
+log v0.4.32 
+memchr v2.8.1 alloc,std
+naga v29.0.4 default,msl-out,wgsl-in
+num-traits v0.2.19 libm
+objc2 v0.6.5 alloc,default,std
+objc2-core-foundation v0.3.2 CFArray,CFAttributedString,CFCGTypes,CFCalendar,CFCharacterSet,CFData,CFDate,CFDictionary,CFError,CFFileSecurity,CFLocale,CFMachPort,CFMessagePort,CFRunLoop,CFSet,CFStream,CFURL,alloc,bitflags,objc2,std
+objc2-encode v4.1.0 alloc,std
+objc2-foundation v0.3.2 NSArray,NSBundle,NSData,NSDictionary,NSEnumerator,NSError,NSGeometry,NSKeyValueObserving,NSNull,NSObjCRuntime,NSObject,NSProcessInfo,NSRange,NSString,NSThread,NSURL,NSValue,alloc,bitflags,objc2-core-foundation,std
+objc2-metal v0.3.2 MTLAccelerationStructure,MTLAccelerationStructureCommandEncoder,MTLAccelerationStructureTypes,MTLAllocation,MTLArgument,MTLBlitCommandEncoder,MTLBlitPass,MTLBuffer,MTLCaptureManager,MTLCaptureScope,MTLCommandBuffer,MTLCommandEncoder,MTLCommandQueue,MTLComputeCommandEncoder,MTLComputePass,MTLComputePipeline,MTLCounters,MTLDataType,MTLDepthStencil,MTLDevice,MTLDrawable,MTLEvent,MTLGPUAddress,MTLLibrary,MTLPipeline,MTLPixelFormat,MTLRenderCommandEncoder,MTLRenderPass,MTLRenderPipeline,MTLResidencySet,MTLResource,MTLSampler,MTLStageInputOutputDescriptor,MTLTexture,MTLTypes,MTLVertexDescriptor,alloc,bitflags,block2,std
+objc2-quartz-core v0.3.2 CALayer,CAMetalLayer,alloc,bitflags,objc2-core-foundation,objc2-metal,std
+once_cell v1.21.4 alloc,race,std
+parking_lot v0.12.5 default
+parking_lot_core v0.9.12 
+pollster v0.4.0 
+proc-macro2 v1.0.106 default,proc-macro
+profiling v1.0.18 
+quote v1.0.45 default,proc-macro
+raw-window-handle v0.6.2 alloc
+raw-window-metal v1.1.0 alloc,default,std
+rustc-hash v1.1.0 
+scopeguard v1.2.0 
+serde v1.0.228 default,derive,serde_derive,std
+serde_core v1.0.228 result,std
+serde_derive v1.0.228 (proc-macro) default
+serde_json v1.0.157 default,std
+sha2 v0.10.9 default,std
+smallvec v1.15.1 union
+static_assertions v1.1.0 
+syn v2.0.117 clone-impls,default,derive,full,parsing,printing,proc-macro
+syn v3.0.10 clone-impls,default,derive,parsing,printing,proc-macro
+thiserror v2.0.18 
+thiserror-impl v2.0.18 (proc-macro) 
+typenum v1.20.1 
+unicode-ident v1.0.24 
+unicode-width v0.2.3 cjk,default
+version_check v0.9.5 
+wgpu v29.0.4 dx12,metal,vulkan,wgsl
+wgpu-core v29.0.4 default,dx12,metal,portable-atomic,renderdoc,std,vulkan,wgpu-core-deps-apple,wgsl
+wgpu-core-deps-apple v29.0.4 metal
+wgpu-hal v29.0.4 metal,portable-atomic
+wgpu-naga-bridge v29.0.4 
+wgpu-types v29.0.4 
+zerocopy v0.8.52 derive,simd,zerocopy-derive
+zerocopy-derive v0.8.52 (proc-macro) 
+zmij v1.0.21 

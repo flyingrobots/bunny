@@ -1,0 +1,107 @@
+
+allocation-counter v0.8.1 
+apollo-parser v0.8.6 
+arraydeque v0.5.1 default,std
+arrayvec v0.7.8 
+async-trait v0.1.92 (proc-macro) 
+autocfg v1.5.1 
+bitflags v2.13.0 
+block-buffer v0.10.4 
+bumpalo v3.20.3 default
+bunny-broadphase v0.7.1 
+bunny-codec v0.7.1 default,mesh-hash
+bunny-contract v0.7.1 
+bunny-geom v0.7.1 default,std
+bunny-gpu v0.1.0 
+bunny-linalg v0.7.1 default,std
+bunny-mesh v0.7.1 default,mesh-hash
+bunny-num v0.7.1 default,std
+bunny-optics v0.7.1 
+bunny-perf v0.1.0 angle,build,convert,default,linalg,normals,num,pixel,prepared,query,sah,sample,scene,shade,smooth,sweep,texture,trace,trace_compact,trace_counted
+bunny-query v0.7.1 default,std
+bunny-wesley v0.7.1 
+bytemuck v1.25.2 bytemuck_derive,derive,extern_crate_alloc,min_const_generics
+bytemuck_derive v1.12.1 (proc-macro) 
+cast v0.3.0 
+cfg_aliases v0.2.2 
+cfg-if v1.0.4 
+countme v3.0.1 
+crypto-common v0.1.7 std
+digest v0.10.7 alloc,block-buffer,core-api,default,std
+document-features v0.2.12 (proc-macro) default
+equivalent v1.0.2 
+foldhash v0.2.0 
+futures-core v0.3.34 alloc,std
+futures-task v0.3.34 alloc,std
+futures-util v0.3.34 alloc,slab,std
+generic-array v0.14.7 more_lengths
+hashbrown v0.14.5 inline-more
+hashbrown v0.16.1 default-hasher,inline-more
+hashbrown v0.17.1 
+hashlink v0.11.1 
+hex v0.4.3 alloc,default,std
+indexmap v2.14.0 default,serde,std
+indexmap v2.14.0 default,std
+itoa v1.0.18 
+js-sys v0.3.100 std
+libm v0.2.16 arch,default
+litrs v1.0.1 
+log v0.4.32 
+memchr v2.8.1 alloc,default,std
+nu-ansi-term v0.50.3 
+num-traits v0.2.19 libm
+once_cell v1.21.4 
+oorandom v11.1.5 
+pin-project-lite v0.2.17 
+pollster v0.4.0 
+proc-macro2 v1.0.106 default,proc-macro
+proc-macro2 v1.0.106 default,proc-macro,span-locations
+profiling v1.0.18 
+quote v1.0.45 default,proc-macro
+quote v1.0.45 proc-macro
+raw-window-handle v0.6.2 alloc
+rowan v0.16.1 
+rustc-hash v1.1.0 default,std
+rustversion v1.0.22 (proc-macro) 
+serde v1.0.228 default,derive,serde_derive,std
+serde v1.0.228 default,std
+serde_core v1.0.228 alloc,result,std
+serde_core v1.0.228 result,std
+serde_derive v1.0.228 (proc-macro) default
+serde_json v1.0.157 alloc,default,indexmap,preserve_order,std
+serde_spanned v0.6.9 serde
+sha2 v0.10.9 default,std
+slab v0.4.12 std
+static_assertions v1.1.0 
+syn v2.0.117 clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut
+syn v2.0.117 clone-impls,default,derive,full,parsing,printing,proc-macro,visit
+syn v3.0.10 clone-impls,default,derive,full,parsing,printing,proc-macro,visit-mut
+text-size v1.1.1 
+thiserror v1.0.69 
+thiserror v2.0.18 default,std
+thiserror-impl v1.0.69 (proc-macro) 
+thiserror-impl v2.0.18 (proc-macro) 
+toml v0.8.23 default,display,parse
+toml_datetime v0.6.11 
+toml_datetime v0.6.11 serde
+toml_edit v0.22.27 display,parse,serde
+toml_edit v0.22.27 parse
+toml_write v0.1.2 alloc,default,std
+typenum v1.20.1 
+unicode-ident v1.0.24 
+version_check v0.9.5 
+wasm-bindgen v0.2.123 std
+wasm-bindgen-futures v0.4.73 std
+wasm-bindgen-macro v0.2.123 (proc-macro) 
+wasm-bindgen-macro-support v0.2.123 
+wasm-bindgen-shared v0.2.123 
+wasm-bindgen-test v0.3.73 default,std
+wasm-bindgen-test-macro v0.3.73 (proc-macro) 
+wasm-bindgen-test-shared v0.2.123 
+wesley-core v0.3.0-alpha.4 
+wgpu v29.0.4 dx12,metal,vulkan,wgsl
+wgpu-types v29.0.4 
+winnow v0.7.15 alloc,default,std
+xtask v0.1.0 
+yaml-rust2 v0.11.1 
+zmij v1.0.21 

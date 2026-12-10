@@ -1,0 +1,51 @@
+apollo-parser v0.8.6 
+arraydeque v0.5.1 default,std
+block-buffer v0.10.4 
+bunny-wesley v0.7.1 
+cfg-if v1.0.4 
+countme v3.0.1 
+cpufeatures v0.2.17 
+crypto-common v0.1.7 std
+digest v0.10.7 alloc,block-buffer,core-api,default,std
+equivalent v1.0.2 
+foldhash v0.2.0 
+generic-array v0.14.7 more_lengths
+hashbrown v0.14.5 inline-more
+hashbrown v0.16.1 default-hasher
+hashbrown v0.17.1 
+hashlink v0.11.1 
+hex v0.4.3 alloc,default,std
+indexmap v2.14.0 default,serde,std
+indexmap v2.14.0 default,std
+itoa v1.0.18 
+libc v0.2.186 
+memchr v2.8.1 alloc,default,std
+proc-macro2 v1.0.106 default,proc-macro
+quote v1.0.45 default,proc-macro
+rowan v0.16.1 
+rustc-hash v1.1.0 default,std
+serde v1.0.228 default,derive,serde_derive,std
+serde v1.0.228 default,std
+serde_core v1.0.228 alloc,result,std
+serde_core v1.0.228 result,std
+serde_derive v1.0.228 (proc-macro) default
+serde_json v1.0.157 alloc,default,indexmap,preserve_order,std
+serde_spanned v0.6.9 serde
+sha2 v0.10.9 default,std
+syn v2.0.117 clone-impls,default,derive,parsing,printing,proc-macro
+text-size v1.1.1 
+thiserror v1.0.69 
+thiserror v2.0.18 default,std
+thiserror-impl v1.0.69 (proc-macro) 
+thiserror-impl v2.0.18 (proc-macro) 
+toml v0.8.23 default,display,parse
+toml_datetime v0.6.11 serde
+toml_edit v0.22.27 display,parse,serde
+toml_write v0.1.2 alloc,default,std
+typenum v1.20.1 
+unicode-ident v1.0.24 
+version_check v0.9.5 
+wesley-core v0.3.0-alpha.4 
+winnow v0.7.15 alloc,default,std
+yaml-rust2 v0.11.1 
+zmij v1.0.21 

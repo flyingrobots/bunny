@@ -1,0 +1,38 @@
+async-trait v0.1.92 (proc-macro) 
+autocfg v1.5.1 
+bumpalo v3.20.3 default
+bunny-num v0.7.1 default,std
+cast v0.3.0 
+cfg-if v1.0.4 
+futures-core v0.3.34 alloc,std
+futures-task v0.3.34 alloc,std
+futures-util v0.3.34 alloc,slab,std
+itoa v1.0.18 
+js-sys v0.3.100 std
+libm v0.2.16 arch,default
+memchr v2.8.1 
+nu-ansi-term v0.50.3 
+num-traits v0.2.19 libm
+once_cell v1.21.4 
+oorandom v11.1.5 
+pin-project-lite v0.2.17 
+proc-macro2 v1.0.106 default,proc-macro
+quote v1.0.45 default,proc-macro
+rustversion v1.0.22 (proc-macro) 
+serde v1.0.228 derive,serde_derive
+serde_core v1.0.228 alloc,result
+serde_derive v1.0.228 (proc-macro) default
+serde_json v1.0.157 alloc
+slab v0.4.12 std
+syn v2.0.117 clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut
+syn v3.0.10 clone-impls,full,parsing,printing,proc-macro,visit-mut
+unicode-ident v1.0.24 
+wasm-bindgen v0.2.123 std
+wasm-bindgen-futures v0.4.73 std
+wasm-bindgen-macro v0.2.123 (proc-macro) 
+wasm-bindgen-macro-support v0.2.123 
+wasm-bindgen-shared v0.2.123 
+wasm-bindgen-test v0.3.73 default,std
+wasm-bindgen-test-macro v0.3.73 (proc-macro) 
+wasm-bindgen-test-shared v0.2.123 
+zmij v1.0.21 
