@@ -14,6 +14,7 @@ Files edited:
 - `docs/design/0007-numerical-policy-inventory.md` (new)
 - `docs/design/0008-numerical-contract.md` (new)
 - `.repo-respect/receipts/2026-12-10-numerical-contract-rfc.md` (new)
+- `.github/ISSUE_TEMPLATE/` (new): the seven canonical `issue-dag/2` issue templates and `config.yml`, copied from the Taskalisk skill with `OWNER/REPO` replaced by `flyingrobots/bunny`. The repository had no issue templates.
 
 Topic docs:
 None - both documents are proposal-era records under `docs/design/`. No living topic chapter or test plan may describe this behaviour until it is implemented, so none is changed.
@@ -32,6 +33,7 @@ Checks run:
 Known risks:
 - The inventory describes other repositories at fixed commits and was not checked by running their tests. Entries marked Delegate-read or Inferred need confirmation before anyone relies on them.
 - The bit patterns in the seed vector table of the proposal were computed with CPython, not by Bunny code.
+- The issue templates name labels that this repository does not have (`lane:inbox`, `type:bug`, `type:enhancement`, `type:spike`), which GitHub drops silently, and refer to an `AGENTS.md` that this repository does not have. They are copied unchanged so they do not fork the canonical text.
 - Agent-written and not yet human-reviewed.
 
 Human reviewer:
