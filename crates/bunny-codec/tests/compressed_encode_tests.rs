@@ -20,7 +20,7 @@ const MAX_COUNT: usize = 1_000_000;
 const WIDTH16_CAPACITY: usize = 65_536;
 
 // ---------------------------------------------------------------------------------------------
-// Independent oracle: the profile v1 layout of `docs/goalposts/v0.4.0-gp3.md`, written field by
+// Independent oracle: the profile v1 layout of `docs/topics/compressed-mesh/profile-v1.md`, written field by
 // field by pushing onto a `Vec`. It shares no code with the encoder.
 // ---------------------------------------------------------------------------------------------
 

@@ -55,8 +55,7 @@ distance overflows; every previously reported hit is bit-identical. The rest of
 the 0.7 milestone (quaternions, interpolation and curves, robust predicates,
 shapes, topology, mass properties) ships in later `0.7.x` releases.
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes and
-[ROADMAP.md](ROADMAP.md) for the remaining release train.
+See [CHANGELOG.md](CHANGELOG.md) for release notes and the [ROADMAP issue on GitHub](https://github.com/flyingrobots/bunny/issues?q=is%3Aissue+ROADMAP+in%3Atitle) for the remaining release train. Bunny plans its work with Taskalisk, as [the process page](docs/PROCESS.md#planning-with-taskalisk) explains.
 
 ## What Bunny Provides
 
@@ -186,7 +185,8 @@ Useful starting points:
 - [ASCII PLY reader and decimal conversion](docs/topics/ascii-ply/)
 - [Math and geometry capability map](docs/MATH_GEOMETRY_CAPABILITY_MAP.md)
 - [Technical teardown](docs/TECHNICAL_TEARDOWN.md)
-- [Roadmap](ROADMAP.md)
+- [Process and planning](docs/PROCESS.md)
+- [Agent instructions](AGENTS.md)
 
 Current roadmap work includes matrices, transforms, quaternions, richer shape
 coverage, collision/contact layers, visibility and ray-tracing primitives,

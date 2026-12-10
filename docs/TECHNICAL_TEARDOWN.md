@@ -135,8 +135,8 @@ Bunny has no mutable runtime database. Source of truth depends on the stage.
 | Generated TypeScript DTOs | `generated/typescript/bunny-graphics.ts` |
 | Generator witness | `generated/bunny-graphics.manifest.json` and generated constants |
 | Runtime math and geometry behavior | Rust source under `crates/*/src` plus tests |
-| Deterministic evidence | `tests/determinism.rs`, raw-output tests, fixture bytes, and goalpost docs |
-| Planning | GitHub Issues and milestones, with `ROADMAP.md` as a durable narrative map |
+| Deterministic evidence | `tests/determinism.rs`, raw-output tests, fixture bytes, and topic test plans |
+| Planning | GitHub Issues planned with Taskalisk: a ROADMAP issue, milestone issues and task issues |
 | Release state | Git tags, GitHub Releases, release workflow runs, and crates.io package versions |
 
 ```mermaid

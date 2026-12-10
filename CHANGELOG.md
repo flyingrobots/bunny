@@ -567,6 +567,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* Planning: Bunny now plans its work with Taskalisk, and GitHub Issues are the
+  only plan. `ROADMAP.md`, `docs/BEARING.md` and `docs/goalposts/` are removed;
+  their live content moves to a ROADMAP issue, milestone issues and task issues
+  with `issue-dag/2` frontmatter. `AGENTS.md` is new and holds the rules for
+  agents and contributors, including draft pull requests as the claim on a
+  task. `docs/PROCESS.md` and `CONTRIBUTING.md` describe the Taskalisk
+  workflow, and `.github/ISSUE_TEMPLATE/` holds the issue templates. The
+  compressed mesh byte profile that lived in the v0.4.0 GP3 goalpost note is
+  now `docs/topics/compressed-mesh/profile-v1.md`, and the code and tests that
+  cite it point there.
 * `bunny-optics` docs (flyingrobots/bunny#299): the optics chapter now says the
   facing guarantee `d . N < 0` is about the exact plane normal, not the frame's
   rounded unit normal (a grazing witness has `d . n = +65 823 548` raw squared);

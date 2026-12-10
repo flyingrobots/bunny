@@ -5,8 +5,8 @@ is written for planning and orientation: what Bunny owns, what it refuses to
 own, what already exists, and what should be built next.
 
 This is not a release checklist, pull request ledger, or CI status page.
-`ROADMAP.md` records versioned delivery. GitHub Issues track executable backlog
-items. Source code, tests, fixtures, and crate docs remain the final evidence
+The Taskalisk roadmap on GitHub (the ROADMAP issue, its milestones and their
+tasks) records versioned delivery and the executable backlog. Source code, tests, fixtures, and crate docs remain the final evidence
 for what the repository actually implements.
 
 ## Reader's Map
@@ -23,8 +23,8 @@ concept.
 | Build sequence | [Build Order](#build-order) |
 | Coordinate law | `docs/topics/coordinate-law/` |
 | Numeric law | `docs/NUMERIC_CONSTITUTION.md` |
-| Version plan | `ROADMAP.md` |
-| Completed evidence | `docs/goalposts/` |
+| Version plan | The ROADMAP issue on GitHub |
+| Completed evidence | `CHANGELOG.md`, topic test plans, and merged pull requests |
 
 ## Ownership Boundary
 

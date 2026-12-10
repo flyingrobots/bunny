@@ -58,10 +58,9 @@ The repo is organized around narrow crates:
 | --- | --- |
 | `README.md` | Public project entry point |
 | `CODE_STANDARDS.md` | Determinism and Rust quality rules |
-| `ROADMAP.md` | Versioned releases, goalposts, and slice state |
+| `AGENTS.md` | Rules for agents and contributors |
 | `docs/VISION.md` | Long-lived purpose and boundaries |
-| `docs/BEARING.md` | Durable release posture, next step, and watchpoints |
-| `docs/PROCESS.md` | How work moves from goalpost to merge |
+| `docs/PROCESS.md` | How work is planned with Taskalisk and moves to merge |
 | `docs/TESTING.md` | Required verification strategy and commands |
 
 ## Near Horizon

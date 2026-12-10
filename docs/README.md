@@ -81,8 +81,8 @@ truth changed, but they are not competing current references.
 | Location | Role |
 | --- | --- |
 | [`design/`](design/) | Historical design decisions and proposal-era notes. |
-| [`goalposts/`](goalposts/) | Delivery evidence for completed goalposts. |
-| [`../ROADMAP.md`](../ROADMAP.md) | Versioned delivery plan and GitHub issue anchors. |
+| [`PROCESS.md`](PROCESS.md) | How work is planned (Taskalisk), delivered and released. |
+| [`../AGENTS.md`](../AGENTS.md) | Rules for agents and contributors working on Bunny. |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Release chronology. |
 
 Historical records may be corrected when factually wrong. When a historical

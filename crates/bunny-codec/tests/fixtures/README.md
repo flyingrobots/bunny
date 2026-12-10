@@ -30,7 +30,7 @@ are a canonical binary little-endian fixture derived from the official Stanford
 mesh profile v1 fixture:
 
 * Generated locally for GP3 on 2026-06-15 from the documented
-  `docs/goalposts/v0.4.0-gp3.md` byte profile.
+  `docs/topics/compressed-mesh/profile-v1.md` byte profile.
 * Magic bytes are `BUNNYQZ!`, version is `1`, index width is `16`, flags are
   `0`, vertex count is `3`, triangle count is `1`, and payload length is `24`.
 * Bounds are Q32.32 raw min `(0, 0, 0)` and max `(1, 1, 1)`.
@@ -54,4 +54,3 @@ the tests is built in memory by `tests/stl_support/mod.rs`, from integers only:
 * Generated files come from a 64-bit linear congruential generator (Knuth's MMIX
   constants) with the seeds named in `stl_oracle_tests.rs` (`0x0571127` and
   `0x0571127 ^ 0xF0`); each failing case prints its seed and index.
-
