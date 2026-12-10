@@ -1,6 +1,6 @@
 # 0008 — Numerical contract: versioned numerical profiles owned by Bunny
 
-Status: draft proposal, dated 2026-12-09. **Not ratified.** Nothing in this document is implemented, and it changes no code, wire format, schema or fixture. It is agent-written and not yet human-reviewed. The owner's design is labelled "proposed" throughout; statements about current behaviour cite [0007 — Numerical policy inventory](0007-numerical-policy-inventory.md). If ratified, the rules here would land in the living references ([`NUMERIC_CONSTITUTION.md`](../NUMERIC_CONSTITUTION.md) and topic chapters) only together with the code and tests that make them true, as [`PROCESS.md`](../PROCESS.md) requires.
+Status: draft proposal, dated 2026-12-09. **Not ratified**; the decision is flyingrobots/bunny#519. Nothing in this document is implemented, and it changes no code, wire format, schema or fixture. It is agent-written and not yet human-reviewed. The owner's design is labelled "proposed" throughout; statements about current behaviour cite [0007 — Numerical policy inventory](0007-numerical-policy-inventory.md). If ratified, the rules here would land in the living references ([`NUMERIC_CONSTITUTION.md`](../NUMERIC_CONSTITUTION.md) and topic chapters) only together with the code and tests that make them true, as [`PROCESS.md`](../PROCESS.md) requires.
 
 ## Contents
 
@@ -412,7 +412,7 @@ The owner is asked to decide the following. Decisions D1 to D9 are needed before
 
 _Table 13. Decisions for the owner. Nothing is implemented until D1 to D9 are decided._
 
-After ratification, the next steps are the planning issues proposed with this change: the decision issue that records the ratification, the implementation issue for §4 with a test plan built on Table 8, the Bunny release that ships it, and the dependency from flyingrobots/wesley#1031 on that release.
+The planning issues are grouped under flyingrobots/bunny#522: flyingrobots/bunny#519 records the ratification, flyingrobots/bunny#520 is the implementation of §4 with a test plan built on Table 8, and flyingrobots/bunny#521 is the Bunny release that ships it. flyingrobots/wesley#1031 lists flyingrobots/bunny#521 in its `.blocked_by`, so the Wesley release flyingrobots/wesley#1112 waits on it transitively.
 
 ## Appendices
 

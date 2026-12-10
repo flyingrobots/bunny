@@ -1,6 +1,6 @@
 # 0007 — Numerical policy inventory across the ecosystem
 
-Status: research record, dated 2026-12-09. It supports the draft proposal [0008 — Numerical contract](0008-numerical-contract.md) and a planning container proposed with it (not yet created when this was written). Agent-written and not yet human-reviewed. It records what other repositories did at the commits in Table 1; it is not a current reference for any of them, and each repository's own documents remain the authority for its behaviour.
+Status: research record, dated 2026-12-09. It supports the draft proposal [0008 — Numerical contract](0008-numerical-contract.md) and is tracked by flyingrobots/bunny#522. Agent-written and not yet human-reviewed. It records what other repositories did at the commits in Table 1; it is not a current reference for any of them, and each repository's own documents remain the authority for its behaviour.
 
 ## Answer first
 
