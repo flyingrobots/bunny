@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* `bunny-optics`: a surface hit for analytic shapes under
+  `bunny-shape-surface-hit/1`. `SurfaceHit::from_shape(point, normal, &ray)`
+  and `try_from_shape` build a `SurfaceHit` from a shape hit's point, unit
+  outward normal and arriving ray: it faces the outside when `d . n <= 0`,
+  and its secondary rays start `SHAPE_START_STEPS` (8) raw units along the
+  facing normal's dominant axis, a refracted ray 8 the other way. On a sphere
+  a ray from an outside start point meets it at no distance below 2 raw
+  units, for every admitted radius, and none from the far side or an inside
+  start point (radius 256 raw units and above) meets it at distance zero,
+  checked against `hit_sphere` and an exact rational oracle. Light samples
+  and bounces equal a triangle hit's with the same point and frame. A
+  `SurfaceHit` built from a triangle is unchanged. `docs/topics/optics/`
+  (OPTICS-REQ-180 to -185, OPTICS-TP-350 to -357). Refs
+  flyingrobots/bunny#421.
+
 * `bunny-geom`: 2D ray queries and point in polygon under `bunny-planar/1`, a
   second slice of flyingrobots/bunny#149. `FixedRay2::intersects_aabb`,
   `intersects_circle` and `intersects_segment` decide a closed hit exactly on

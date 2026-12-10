@@ -140,6 +140,12 @@ every buffer.
   Smith ratio `G2 / G1`, as a `GgxScatter`: `Reflected(SpecularSample)`, or
   `Absorbed` when the direction does not leave the surface. A `GgxConductor`
   holds the base reflectance and the roughness `alpha` in `2^-16..=1.0`.
+* `SurfaceHit::from_shape` (`bunny-shape-surface-hit/1`): the surface hit of
+  an analytic shape, such as a `TraceSphere`, from its hit point, unit outward
+  normal and arriving ray. Secondary rays start 8 raw units along the facing
+  normal's dominant axis (`SHAPE_START_STEPS`), a refracted ray 8 the other
+  way, so on a sphere no ray from either start point meets it at distance
+  zero; every other `SurfaceHit` method then works on it unchanged.
 * `PixelAccumulator`: exact, order-independent `i64` sums of linear radiance
   samples (each channel `0..=2^52` raw, up to 1 024 samples, so no sum
   exceeds `2^62`), merging, and the mean rounded to nearest with ties to even.

@@ -99,7 +99,10 @@ Current behavior is implemented in `crates/bunny-optics/src` and exported as:
   `TexturedTriangle` (`new`, `triangle`, `uvs`), `TextureDerivatives`
   (`new`, `dx`, `dy`), `RayFootprint` (`Bounded`, `Unbounded`),
   `FootprintAxis` (`Right`, `Down`), `UnboundedReason` (`Parallel`, `Behind`,
-  `TooLarge`), `RayFootprintError` and `RAY_FOOTPRINT_ID`.
+  `TooLarge`), `RayFootprintError` and `RAY_FOOTPRINT_ID`;
+- for [shape surface hits](#shape-surface-hits)
+  (`bunny-shape-surface-hit/1`): `SurfaceHit` (`from_shape`,
+  `try_from_shape`), `SHAPE_START_STEPS` and `SHAPE_SURFACE_HIT_ID`.
 
 Evidence is listed in the [test plan](test-plan.md). Rough (frosted)
 transmission, dispersion, absorption inside a medium, the evaluation of a
@@ -1375,6 +1378,92 @@ directions are not unit length) and misses nearby geometry. *An offset along
 the normal* by a fixed length depends on the scene's scale. The chosen rule is
 exact, scale-free and has no constant.
 
+### Shape Surface Hits
+
+| Identity | Constant | Names |
+| --- | --- | --- |
+| `bunny-shape-surface-hit/1` | `SHAPE_SURFACE_HIT_ID` | `SurfaceHit::from_shape`, `SurfaceHit::try_from_shape`, `SHAPE_START_STEPS`, and the far-side start point a shape hit gives a refracted ray. |
+
+`SurfaceHit::from_shape(point, normal, &ray)` builds the same `SurfaceHit` a
+triangle gives from an analytic shape's hit: the hit point, the shape's unit
+outward normal there and the arriving ray. For a sphere these are
+`point_at(&ray, hit.distance)` and `hit.normal()` of the `SphereHit` that
+`ray.hit_sphere` returned ([ray-sphere](../ray-tracing/README.md#ray-sphere)).
+Every method of `SurfaceHit` then works on it: the light samples, the
+bounce, the mirror, the dielectric and the rough conductor. Texture
+coordinates on shapes are not defined (flyingrobots/bunny#414).
+
+**Facing.** With `d` the ray's direction and `n` the normal, both raw, the
+hit faces the outside exactly when `d . n <= 0` (exact in `i128`), and its
+frame is `ShadingFrame::new(n)`; otherwise it faces the inside and its frame
+is that frame flipped. A shape has no exact plane, so this is the only test
+there is. Within the rounding of `n` of a tangent ray it can differ from the
+kernel's `front_face`, and the start point is then on the side this rule
+chose. A ray along the surface (`d . n = 0`) faces the outside.
+
+**Start point.** Let `e` be one raw unit along the axis of the facing
+normal's largest component magnitude (the lowest axis on a tie), with that
+component's sign: the triangle rule's step. Every secondary ray starts at
+`point + 8 e` (`SHAPE_START_STEPS`), and a refracted ray at `point - 8 e`. A
+triangle's rule stops at the first step strictly on the arrival side of its
+exact plane; a shape has no plane to test against, so the count is fixed,
+large enough to cover the rounding of every hit. `from_shape` returns
+`None`, and `try_from_shape` `StartOutsideTraceDomain { start }`, when the
+start point is outside the trace domain.
+
+**Why 8 is enough, on a sphere.** Let `t` be the exact root and `n*` the
+exact unit normal there. The kernel floors the distance (less than one raw
+unit of `t` short) and `point_at` rounds each coordinate by at most half a
+raw unit, so the hit point is `p* - d phi + rho` with `0 <= phi < 1` raw and
+`|rho_i| <= 1/2`; the kernel's `n` is within `1/2 + 2^-24` raw units of `n*`
+per component. A point `s` is at least `n* . (s - p*)` outside the sphere,
+because `|s - c| >= n* . (s - c)`. For a hit that faces the outside,
+`-phi (n* . d)` is above `-10^-9` raw, `n* . rho >= -|n*|_1 / 2` and the 8
+steps add `8 |n*_k|`; the least of `8 |n*_k| - |n*|_1 / 2` over unit vectors
+is `8 / sqrt(3) - sqrt(3) / 2`, at three equal components. So:
+
+| Start | Side | Distance from the sphere, raw units | Radius | No hit at a distance up to |
+| --- | --- | --- | --- | --- |
+| `point()`, outside-facing hit | outside | above 3.75 (`8 / sqrt(3) - sqrt(3) / 2`, less `10^-8`) | every admitted radius | 1 raw |
+| far-side start, inside-facing hit | outside | above 2.02 (the same, less `sqrt(3) (1 + 2^-32)` for `phi`) | every admitted radius | 0 |
+| `point()`, inside-facing hit; far-side start, outside-facing hit | inside | above `sqrt(3) (1 + 2^-32)` | 256 raw and above | 0 |
+
+_Table: where a sphere hit's start points lie, and the distances at which
+`hit_sphere` cannot report the same sphere from them, in any direction._
+
+A ray from a point at least `delta` from the sphere meets it, if at all, at
+a parameter of at least `delta / |d|`, and every trace direction has
+`|d| <= sqrt(3) (1 + 2^-32)`. Above 3.75 that is above 2.16 raw, so
+`hit_sphere(ray, sphere, 0, 2^-32)` reports nothing; above 2.02, or above
+`sqrt(3) (1 + 2^-32)`, it is above 1, so no hit is at distance zero. Inside,
+the curvature takes back up to `|w|^2 / 2r` of the depth, with `|w|` below
+`8 + 2.6` raw the start point's offset from `p*`; at a radius of 256 raw
+units the far-side start of an outside-facing hit is still more than 1.80
+raw units deep. A sphere of radius 1 raw unit has no lattice point inside it
+but its centre, so no fixed rule keeps a ray entering it off it at distance
+zero.
+
+**Bound.** Each coordinate of the start point, and of the far-side start
+point, is within `|d_i| + 1/2` raw units of the exact hit point (`|d_i|` the
+direction component as a value, from the floored distance; `1/2` from
+`point_at`), except on axis `k`, where it is within `|d_i| + 1/2 + 8`: at
+most 9.5 + `2^-32` raw units (about `2.2e-9` units) on any axis. A surface
+closer than that may be skipped, as for triangles.
+
+**Other shapes.** The rule needs only a point, a normal and the arriving
+ray, so any shape kernel can use it. The table's outside rows hold for any
+convex surface, which lies behind its tangent plane, and every row for a
+flat one (a disc, a plane), whose far side is the other half-space. Other
+surfaces, and the inside of a curved surface of radius below 256 raw units,
+need their own argument; the test plan checks spheres only.
+
+**Light and bounce.** A shape hit's light sample and bounce are those of a
+triangle hit with the same start point, frame and face, bit for bit: they
+use only the start point, the frame and the side test. A triangle's side
+test uses its exact plane normal `N`, a shape's its facing unit normal `n`;
+for a light within the rounding of `n` of the plane (`toward_light . n` and
+`toward_light . N` of different signs) the two can differ.
+
 ### Cosine-Weighted Hemisphere
 
 `ShadingFrame::cosine_direction([u, v])` maps a unit-square point (a sampler
@@ -2028,7 +2117,10 @@ unstepped point below `(9 / 2 + 3 / 2^32) |N_k|` above the plane, still below
 grow by less than `2^-31`. A surface closer than that behind the one hit may
 be skipped.
 The rule uses only the hit's exact plane, its point and a step count, so it
-does not depend on the triangle.
+does not depend on the triangle. A hit built by `SurfaceHit::from_shape` has
+no exact plane: its refracted ray starts at `point - 8 e`, 8 raw units on the
+far side of the hit point ([Shape Surface Hits](#shape-surface-hits)), and
+its side tests use the facing unit normal.
 
 **Refusals.** Checked in this order. `ChoiceOutsideUnitInterval { choice }`
 when `choice` is outside `[0, 1)`. `ArrivesBelowSurface { direction }` when
