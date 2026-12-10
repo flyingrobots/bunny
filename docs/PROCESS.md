@@ -130,6 +130,8 @@ Every pull request must add or update a repo-respect receipt under `.repo-respec
 cargo run --locked -p xtask -- repo-respect receipt <short-topic>
 ```
 
+Receipts are historical evidence and are never rewritten. Older receipts link to files that no longer exist, such as `ROADMAP.md` and `docs/goalposts/`, and those dead links are expected.
+
 Local hooks check staged Rust policy, commit subject shape, universal repo-respect receipt trailers, branch receipt coverage, topic documentation contract metadata, and the full pre-push quality gate. The full gate runs workspace tests, doctests, topic-docs, and repo-respect checks. The hooks are guardrails; CI remains the final merge gate.
 
 ## Review Discipline

@@ -337,7 +337,7 @@ reuse.
 Current surface:
 
 - crate READMEs
-- goalpost evidence documents
+- topic test plans
 - generated contract witnesses
 - Code Dojo gates
 - release and testing docs
@@ -383,5 +383,5 @@ order foundational math and geometry work should follow, or which current-truth
 document owns a capability.
 
 Do not use this file for branch status, pull request state, CI snapshots, or
-per-slice evidence. Those belong in GitHub Issues, goalpost docs,
+per-task evidence. Those belong in GitHub Issues, topic test plans,
 `CHANGELOG.md`, and repository receipts.

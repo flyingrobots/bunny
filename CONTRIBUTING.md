@@ -117,8 +117,7 @@ Do not update a living `README.md` to describe intended behavior before code and
 tests exist. That turns the current reference into a proposal and makes the docs
 lie on `main`.
 
-Do not bury durable behavior only in an issue, RFC, pull request, or goalpost
-note. Those are useful history, but they are not the current contract.
+Do not bury durable behavior only in an issue, RFC, or pull request. Those are useful history, but they are not the current contract.
 
 Do not leave planned or blocked test cases vague. A future maintainer should be
 able to tell what evidence would close the gap.
@@ -154,7 +153,7 @@ cargo run --locked -p xtask -- topic-docs
 cargo run --locked -p xtask -- repo-respect check --staged
 ```
 
-Before opening or updating a goalpost pull request, run the full local gate:
+Before opening or updating a pull request, run the full local gate:
 
 ```bash
 cargo run --locked -p xtask -- code-dojo --all

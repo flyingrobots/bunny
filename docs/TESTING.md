@@ -18,7 +18,7 @@ the roadmap says are complete.
 
 ## Required Local Gates
 
-Run the Code Dojo gate before opening or updating a goalpost PR:
+Run the Code Dojo gate before opening or updating a PR:
 
 ```bash
 cargo run --locked -p xtask -- code-dojo --all

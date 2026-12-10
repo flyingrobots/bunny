@@ -56,7 +56,7 @@ evidence exist.
 | [`MATH_GEOMETRY_CAPABILITY_MAP.md`](MATH_GEOMETRY_CAPABILITY_MAP.md) | Bunny's durable math/geometry ownership boundary, non-goals, missing surface, and build order. |
 | [`CODE_DOJO.md`](CODE_DOJO.md) | Local and CI quality gate behavior. |
 | [`TESTING.md`](TESTING.md) | Repository-level test and validation commands. |
-| [`PROCESS.md`](PROCESS.md) | Goalpost delivery loop, review discipline, documentation source-of-truth rules, and release publication flow. |
+| [`PROCESS.md`](PROCESS.md) | Taskalisk planning, delivery loop, review discipline, documentation source-of-truth rules, and release publication flow. |
 
 ## Topic Folder Standard
 
@@ -73,7 +73,7 @@ Recommended files:
 | `rationale.md` | Optional | Durable tradeoffs and rejected approaches that still help maintainers. |
 
 The topic `README.md` is the chapter. It answers "what is true now?" Historical
-design documents, issues, pull requests, and goalpost notes may explain why that
+design documents, issues, and pull requests may explain why that
 truth changed, but they are not competing current references.
 
 ## Historical Records

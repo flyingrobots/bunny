@@ -62,12 +62,10 @@ mindmap
         crate archive verification
         crates.io publication
     Planning and evidence
-      ROADMAP
-        goalposts
-        slices
       GitHub Issues
-        canonical backlog
-        milestones
+        ROADMAP issue
+        milestone issues
+        task issues
       tests
         golden vectors
         malformed input corpus
@@ -88,8 +86,8 @@ These terms appear throughout the workspace.
 | Borrowed view | A struct that stores references to validated input data. The input remains the source of truth for payload bytes. |
 | Golden vector | A deterministic expected-output fixture, usually stored as raw integer values or exact bytes. |
 | Code Dojo | The repository quality gate implemented in `xtask`. It combines AST policy checks, formatting, Clippy, dependency policy, tests, deterministic receipts, and WASM checks. |
-| Goalpost | A planning milestone grouping several slices of work. Goalposts live in docs and GitHub Issues. |
-| Slice | A small executable unit under a goalpost. |
+| Milestone | A GitHub issue that groups the tasks of one release train under the ROADMAP issue. |
+| Task | One independently mergeable change, filed as a GitHub issue with `issue-dag/2` frontmatter. |
 
 ## Workspace At A Glance
 

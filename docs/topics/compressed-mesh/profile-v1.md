@@ -1,12 +1,12 @@
 # Compressed Mesh Profile v1
 
-This is the canonical byte profile of the Bunny compressed mesh format, version 1, read by `decode_compressed_mesh` in `bunny-codec` and written by the encoder described in [`README.md`](README.md). It began as the decoder goalpost (v0.4.0 GP3, merged in PR #105); the goalpost's delivery notes are in git history.
+This is the canonical byte profile of the Bunny compressed mesh format, version 1, read by `decode_compressed_mesh` in `bunny-codec` and written by the encoder described in [`README.md`](README.md). It began as the v0.4.0 decoder work (PR #105), and the original delivery note is still readable with `git show b0d82a4:docs/goalposts/v0.4.0-gp3.md`.
 
 ## Purpose
 
 A Bunny-native compressed byte profile reconstructs validated quantized mesh records without depending on OBJ, PLY, glTF, STL, or other external format semantics. The rest of this page defines the byte layout, the allocation contract and the error model that make a stream canonical.
 
-## Non-Goals
+## Non-goals
 
 Profile v1 is deliberately narrow. These items are out of scope:
 
@@ -14,9 +14,11 @@ Profile v1 is deliberately narrow. These items are out of scope:
 * Transform, animation, material, texture, and scene graph semantics remain future work.
 * The decoder's zero-copy parser claims for external formats must remain intact.
 * Typed slice borrowing over arbitrary input bytes is not claimed. Rust cannot safely reinterpret arbitrary `&[u8]` as `&[QuantizedVertex]` or triangle slices without `unsafe`, and this repository forbids unsafe code.
-* Profile version 1 omits checksums. Content verification remains the responsibility of `bunny-mesh` hashing over decoded records and bounds. Anything outside this list is not promised by profile v1.
+* Profile version 1 omits checksums. Content verification remains the responsibility of `bunny-mesh` hashing over decoded records and bounds.
 
-## Canonical Byte Profile
+Anything outside this list is not promised by profile v1.
+
+## Canonical byte profile
 
 A stream is a 76-byte header, a vertex payload and a triangle payload, in that order, and it decodes into existing `bunny-mesh` record types through checked accessors. All integer fields are little-endian. Table 1 gives the header and the two payload sections.
 
@@ -46,13 +48,13 @@ For width 16, `vertex_count` must be at most `65_536`, because no `u16` index ca
 
 Bounds use `FixedAabb3::try_new`; inverted min/max bounds are rejected. Flat axes are permitted because existing quantization helpers already define deterministic behavior for zero-span axes. A stream that breaks any rule in this section is rejected with one of the canonical errors below.
 
-## Allocation Contract
+## Allocation contract
 
 The accepted decode path performs zero heap allocations after warm-up, because the decoder borrows from the caller's bytes instead of copying them. `decode_compressed_mesh` returns a borrowed `CompressedMesh<'_>` view. The view borrows the vertex and triangle byte sections from the caller-owned input, validates all indices before returning, and exposes typed `bunny-mesh` records through checked accessors.
 
-The accepted path performs zero heap allocations after warm-up. This is proved by the native allocation witness. The decoder deliberately does not expose typed slices because doing that over arbitrary byte input would require `unsafe`. In short, the decoder borrows, validates every index up front, and never allocates on the accepted path.
+A native allocation witness proves the zero-allocation claim. The decoder deliberately does not expose typed slices, because doing that over arbitrary byte input would require `unsafe`. In short, the decoder borrows, validates every index up front, and hands back checked accessors instead of typed slices.
 
-## Canonical Errors
+## Canonical errors
 
 Every rejection maps to one variant of the public error type. The public error model is:
 
@@ -69,3 +71,5 @@ Every rejection maps to one variant of the public error type. The public error m
 * `IntegerOverflow`
 
 The malformed-input corpus covers every public error variant except `IntegerOverflow`. No decoder test asserts it: the `u64::MAX` payload-length case in `crates/bunny-codec/tests/compressed_tests.rs` is rejected earlier as `InvalidPayloadLength`, so the offset arithmetic that raises `IntegerOverflow` has no direct witness yet.
+
+Until a test reaches it, treat `IntegerOverflow` as specified but unwitnessed.
