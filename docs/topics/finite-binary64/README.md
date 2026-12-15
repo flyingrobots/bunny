@@ -19,8 +19,10 @@ strict core decimal grammar:
 ```
 
 with at least one ASCII digit on each side of a decimal point when present.
-`NaN`, `Infinity`, leading `+`, whitespace, underscores, and non-decimal bases
-are refused with `ConversionError::Malformed`.
+`MAX_LITERAL_BYTES` is checked before grammar validation, so oversized inputs
+return `ConversionError::ResourceExhausted` even if their bytes would also be
+malformed. Within the byte limit, `NaN`, `Infinity`, leading `+`, whitespace,
+underscores, and non-decimal bases are refused with `ConversionError::Malformed`.
 
 Resource bounds are explicit, host-independent, and accommodate every canonical
 output permitted by the profile (amendment A3):
@@ -98,5 +100,5 @@ Closure, Round-trip, Uniqueness, and Idempotence (amendment A2):
 The language-neutral JSON Lines corpus lives at
 `crates/bunny-num/corpus/binary64_finite_v1.jsonl` and ships inside the
 published `bunny-num` crate. `bunny-num` declares `rust-version = "1.88"` and is
-verified on Rust `1.88.0` (workspace check, `--no-default-features`, tests, and
-unpacked `.crate` build) in CI.
+verified on Rust `1.88.0` (crate check via `-p bunny-num`, `--no-default-features`,
+tests, and unpacked `.crate` build) in CI.

@@ -265,14 +265,43 @@ fn f64_tp_007_ties_to_even_normal_and_subnormal() {
         ConversionOutcome::Rounded(Binary64Finite::from_bits(0x4340_0000_0000_0002).unwrap())
     );
 
-    // Exact midpoint 2^-1075 ties between 0 (even) and 2^-1074 (odd) -> +0.0 (underflow).
-    let half_min_sub = Binary64Finite::from_bits(0x0000_0000_0000_0001)
+    // Exact midpoint 2^-1075 ties between 0 (even) and 2^-1074 (odd) -> signed zero under RNE,
+    // Underflow under Exact and ExactIntegralOtherwiseRound.
+    let min_sub_exact = Binary64Finite::from_bits(0x0000_0000_0000_0001)
         .unwrap()
         .canonical_text(ConversionPolicy::Exact)
         .to_string();
-    assert_eq!(half_min_sub.len(), 1076);
-    // Multiply by 0.5 via exact decimal: 2^-1074 is exact; 2.4703282292062327e-324 is below 2^-1075,
-    // 2.4703282292062328e-324 is above 2^-1075.
+    assert_eq!(min_sub_exact.len(), 1076);
+    // Divide the exact decimal expansion of 2^-1074 by 2 in decimal to get exact 2^-1075.
+    let mut half_min_sub = String::from("0.");
+    let mut carry = 0u8;
+    for byte in min_sub_exact.strip_prefix("0.").unwrap().bytes() {
+        let cur = carry * 10 + (byte - b'0');
+        half_min_sub.push(char::from(b'0' + (cur / 2)));
+        carry = cur % 2;
+    }
+    assert_eq!(carry, 1);
+    half_min_sub.push('5');
+    assert_eq!(half_min_sub.len(), 1077);
+    let neg_half_min_sub = format!("-{half_min_sub}");
+
+    assert_eq!(
+        Binary64Finite::parse_str(&half_min_sub, ConversionPolicy::RoundNearestTiesEven).unwrap(),
+        ConversionOutcome::Rounded(Binary64Finite::POSITIVE_ZERO)
+    );
+    assert_eq!(
+        Binary64Finite::parse_str(&neg_half_min_sub, ConversionPolicy::RoundNearestTiesEven)
+            .unwrap(),
+        ConversionOutcome::Rounded(Binary64Finite::NEGATIVE_ZERO)
+    );
+    for input in [half_min_sub.as_str(), neg_half_min_sub.as_str()] {
+        for policy in [ConversionPolicy::Exact, ConversionPolicy::ExactIntegralOtherwiseRound] {
+            assert_eq!(Binary64Finite::parse_str(input, policy), Err(ConversionError::Underflow));
+        }
+    }
+
+    // Neighbors strictly below and above 2^-1075:
+    // 2.4703282292062327e-324 < 2^-1075 < 2.4703282292062328e-324.
     let below = Binary64Finite::parse_str(
         "2.4703282292062327e-324",
         ConversionPolicy::RoundNearestTiesEven,

@@ -5,9 +5,12 @@ When this document and implementation disagree, one of them is wrong. Usually bo
 
 ## General Articles (Profile Family)
 
-1. **Three-way separation:** A parse boundary produces a bounded, lossless literal and stops;
-   no conversion happens until the target profile and its conversion policy are known.
-   Representation determinism and computation determinism are separate guarantees.
+1. **Three-way separation:** For profiles that adopt the bounded lossless literal form
+   (starting with `bunny.binary64.finite/v1`), a parse boundary produces a bounded, lossless
+   literal and stops; no conversion happens until the target profile and its conversion
+   policy are known. Representation determinism and computation determinism are separate
+   guarantees. *(Existing direct Q32.32 parsing in `bunny-codec`'s `bunny-decimal-q32-32/1`
+   is an explicit legacy exception left untouched until its own migration proposal.)*
 2. **Binding ownership:** Bunny owns numerical semantics for the ecosystem as explicitly
    identified, versioned profiles under the `bunny.` namespace. Consumers select a profile
    and a conversion policy; they do not reinvent conversion algorithms, exactness tests, or
