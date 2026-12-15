@@ -28,7 +28,7 @@ Checks run:
 - `git diff --cached --check`
 - `cargo run --locked -p xtask -- topic-docs`
 - `cargo run --locked -p xtask -- repo-respect check --staged`
-- Not run: `cargo run --locked -p xtask -- code-dojo --all`. The change is Markdown only; the full gate is left to CI.
+- `cargo run --locked -p xtask -- code-dojo --all` (pinned Rust `1.96.0`: `Code Dojo: full gate clean`)
 
 Known risks:
 - The inventory describes other repositories at fixed commits and was not checked by running their tests. Entries marked Delegate-read or Inferred need confirmation before anyone relies on them.
