@@ -1,6 +1,6 @@
 # 0008 — Numerical contract: versioned numerical profiles owned by Bunny
 
-Status: draft proposal, dated 2026-12-09. **Not ratified**; the decision is flyingrobots/bunny#519. Nothing in this document is implemented, and it changes no code, wire format, schema or fixture. It is agent-written and not yet human-reviewed. The owner's design is labelled "proposed" throughout; statements about current behaviour cite [0007 — Numerical policy inventory](0007-numerical-policy-inventory.md). If ratified, the rules here would land in the living references ([`NUMERIC_CONSTITUTION.md`](../NUMERIC_CONSTITUTION.md) and topic chapters) only together with the code and tests that make them true, as [`PROCESS.md`](../PROCESS.md) requires.
+Status: **Ratified with amendments A1–A4 by James Ross (`flyingrobots`) on 2026-12-14** (recording flyingrobots/bunny#519); originally drafted 2026-12-09. Nothing in this document is implemented yet, and merging this document changes no code, wire format, schema or fixture. Statements about pre-implementation behaviour cite [0007 — Numerical policy inventory](0007-numerical-policy-inventory.md). The ratified rules land in the living references ([`NUMERIC_CONSTITUTION.md`](../NUMERIC_CONSTITUTION.md), [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md), and topic chapters) only together with the code and tests that make them true (flyingrobots/bunny#520), as [`PROCESS.md`](../PROCESS.md) requires.
 
 ## Contents
 
@@ -23,16 +23,16 @@ Status: draft proposal, dated 2026-12-09. **Not ratified**; the decision is flyi
 
 The proposal is that Bunny becomes the one owner of numerical semantics for the ecosystem, as a family of explicitly identified, versioned profiles, and that its first step is small: a bounded, lossless literal form and a finite binary64 profile with selectable conversion policies, which Wesley needs to fix GraphQL `Float` defaults (flyingrobots/wesley#1031). Everything else in the family waits for its own decision.
 
-| Part | What it is | Status asked for |
+| Part | What it is | Ratification status (2026-12-14) |
 | --- | --- | --- |
-| Binding rule | "No repository may independently define numerical semantics already governed by Bunny. Missing numerical capabilities must be proposed upstream rather than reinvented downstream." | Ratify as written (owner's statement) |
-| First deliverable (§4) | Lossless literal parsing with resource bounds, exact classification, `binary64.finite/v1`, explicit conversion policies with precision-loss detection, canonical encoding and round-trip text, pinned conformance vectors | Ratify scope; implementation follows in its own issue |
-| Long-term family (§5) | `integer.exact/v1`, `decimal.exact/v1`, `q32_32.checked/v1`, `binary64.ieee/v1` and the Constitution's place for them | Ratify direction only; each profile needs its own proposal |
-| Migration (§8) | Inventory and deliberate, versioned migration; no existing wire format changes | Ratify stance |
+| Binding rule | "No repository may independently define numerical semantics already governed by Bunny. Missing numerical capabilities must be proposed upstream rather than reinvented downstream." | Ratified as written (D1) |
+| First deliverable (§4) | Lossless literal parsing with resource bounds, exact classification, `bunny.binary64.finite/v1`, explicit conversion policies with precision-loss detection, canonical encoding and round-trip text, pinned conformance vectors | Ratified with amendments A1–A3; scope frozen to §4.1 (D3, D4, D6–D9, D11); implementation in flyingrobots/bunny#520 |
+| Long-term family (§5) | `bunny.integer.exact/v1`, `bunny.decimal.exact/v1`, `bunny.q32_32.checked/v1`, `bunny.binary64.ieee/v1` and the Constitution's place for them | Ratified direction only (D4, D12, D14, A4); `bunny.binary64.ieee/v1` reserved and deferred without commitment |
+| Migration (§8) | Inventory and deliberate, versioned migration; no existing wire format changes | Ratified stance (D13) |
 
 _Table 1. What ratification covers. The release that Wesley waits for contains only the second row._
 
-The inventory supports the direction and contradicts three assumptions. Bunny today has no binary64, no lossless literal form and no identifier for Q32.32 itself; the identifier `bunny.q32_32.checked/v1` is Ambyte's. Bunny's code standard bans native float in canonical math, so a binary64 profile needs a stated place in that standard. And `wesley-core` taking a dependency on `bunny-num` makes the two repositories depend on each other, through the existing `bunny-wesley` generator, and raises Wesley's minimum Rust version from 1.88 to Bunny's 1.96 unless one side moves. Section 12 lists the fourteen decisions the owner must make.
+The inventory supports the direction and contradicts three assumptions. Bunny today has no binary64, no lossless literal form and no identifier for Q32.32 itself; the identifier `bunny.q32_32.checked/v1` is Ambyte's. Bunny's code standard bans native float in canonical math, so a binary64 profile needs a stated place in that standard. And `wesley-core` taking a dependency on `bunny-num` makes the two repositories depend on each other, through the existing `bunny-wesley` generator, and conflicts on minimum Rust version (Wesley declares 1.88; Bunny declares 1.96), resolved by testing and retaining Rust 1.88 for `bunny-num` (D11, Q10). Section 12 records the owner's ratified rulings on all fourteen decisions and amendments A1–A4.
 
 ## 1. Motivation and scope
 
@@ -61,15 +61,15 @@ The proposal separates three things that current code tends to merge: what was w
 | Literal | The numeral as written, held without loss: sign, coefficient digits, radix and exponent. | `-0.0`, `1e0`, `9007199254740993` |
 | Value | The literal's meaning under a declared numerical type: a member of that type's value domain. | The real number 1; negative zero in binary64 |
 | Representation | How a value is encoded, computed on and hashed. | The 64 bits `3ff0000000000000`; a raw `i64` |
-| Profile | A named, versioned specification of one value domain with its parsing, conversion, rounding, equality, ordering, canonical encoding, overflow, underflow and exceptional-value rules, and its arithmetic if it computes. | `binary64.finite/v1` (proposed) |
-| Conversion policy | A named rule, within a profile, for turning a literal or a value of another profile into a value: what is exact, what may round and how, and what is refused. | `RoundNearestTiesEven` (proposed) |
+| Profile | A named, versioned specification of one value domain with its parsing, conversion, rounding, equality, ordering, canonical encoding, overflow, underflow and exceptional-value rules, and its arithmetic if it computes. | `bunny.binary64.finite/v1` (ratified) |
+| Conversion policy | A named rule, within a profile, for turning a literal or a value of another profile into a value: what is exact, what may round and how, and what is refused. | `RoundNearestTiesEven` (ratified) |
 | Admission | A consumer's decision about which inputs it accepts. Selecting a policy is an admission decision; the policy's mathematics is not. | Wesley refusing `1e300` |
 
 _Table 2. Terms. The separation that matters most is between a profile's value domain and a consumer's admission decision._
 
-Two rules follow, both proposed. First, a parse boundary produces a lossless literal and stops: **no conversion happens until the declared type and its conversion policy are known.** Wesley's pull request shows the cost of the alternative, where `parse::<f64>` runs first and the exactness question can no longer be asked ([0007, Table 3](0007-numerical-policy-inventory.md#wesley)). Second, **representation determinism and computation determinism are separate guarantees.** A profile can promise that equal values always encode to the same bytes without promising that arithmetic on them gives the same bits on every target; `binary64.finite/v1` promises the first and has no arithmetic at all.
+Two rules follow, both ratified. First, a parse boundary produces a lossless literal and stops: **no conversion happens until the declared type and its conversion policy are known.** Wesley's pull request shows the cost of the alternative, where `parse::<f64>` runs first and the exactness question can no longer be asked ([0007, Table 3](0007-numerical-policy-inventory.md#wesley)). Second, **representation determinism and computation determinism are separate guarantees.** A profile can promise that equal values always encode to the same bytes without promising that arithmetic on them gives the same bits on every target; `bunny.binary64.finite/v1` promises the first and has no arithmetic at all.
 
-The lossless form has explicit resource bounds. The literal is bounded in digits and in exponent magnitude, a literal beyond a bound is refused with a typed error, and no bound depends on the host. Bunny's decimal rule already refuses computed values with more than 28 significant fractional digits, and Parley-vous caps integers at 4,096 digits ([0007, Table 2 and Table 7](0007-numerical-policy-inventory.md#bunny)); the bounds for the new form are open question Q3.
+The lossless form has explicit resource bounds. The literal is bounded in digits, exponent magnitude, and total input length; a literal beyond a bound is refused with a typed error, and no bound depends on the host. Bunny's decimal rule already refuses computed values with more than 28 significant fractional digits, and Parley-vous caps integers at 4,096 digits ([0007, Table 2 and Table 7](0007-numerical-policy-inventory.md#bunny)); the bounds for the new form are set in flyingrobots/bunny#520 subject to amendment A3 (Q3).
 
 ## 3. Ownership and the binding rule
 
@@ -135,7 +135,7 @@ Both sides have constraints that the first deliverable must meet. Table 4 lists 
 
 _Table 4. Constraints on both sides ([0007, Table 2 and Table 3](0007-numerical-policy-inventory.md#bunny)). The minimum Rust versions conflict, and the `no_std` rule shapes the literal form._
 
-Three consequences are proposed. The new capability lives in `bunny-num` and keeps its guarantees: no dependencies, no `alloc`, no `unsafe`, the same public items with and without `std`. That means the lossless literal borrows the caller's text and holds fixed-width fields, and the conversion uses bounded, fixed-size integer arithmetic; a design that needs a heap-allocated big integer would break the `no_std` contract and is excluded. The conversion computes the 64 bits of the result with integer arithmetic only, so it performs no float operation and stays inside Rule 2 of [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md); an `f64` appears only as a boundary type. And the minimum Rust version must be reconciled before Wesley can depend on the crate: either Wesley raises its minimum to 1.96, or `bunny-num` declares and tests a lower minimum of its own (decision D11). Whether `bunny-num` builds on 1.88 today was not tested.
+Three consequences are ratified. The new capability lives in `bunny-num` and keeps its guarantees: no dependencies, no `alloc`, no `unsafe`, the same public items with and without `std` (D9). That means the lossless literal borrows the caller's text and holds fixed-width fields, and the conversion uses bounded, fixed-size integer arithmetic; a design that needs a heap-allocated big integer would break the `no_std` contract and is excluded. The conversion computes the 64 bits of the result with integer arithmetic only, so it performs no float operation and stays inside Rule 2 of [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md); an `f64` appears only as a boundary type. For the minimum Rust version (D11), `bunny-num` was empirically verified on Rust `1.88.0` on 2026-12-14 (Q10), so flyingrobots/bunny#520 lowers `bunny-num`'s declared `rust-version` to `"1.88"` with a permanent MSRV CI gate rather than raising Wesley's MSRV, creating `bunny-literal`, or lowering the MSRV of unrelated Bunny crates.
 
 The rule and the constraints together mean the first deliverable is an addition to `bunny-num` and nothing else.
 
@@ -151,17 +151,19 @@ It contains exactly seven things: bounded, lossless numeric literal parsing; exa
 
 A literal is parsed once into sign, coefficient digits and decimal exponent, with nothing rounded and nothing discarded, including the sign of a zero. Parsing fails with a typed error for malformed text and for a literal beyond a resource bound, and it never allocates.
 
-The grammar Bunny accepts is a question for ratification (Q2). GraphQL's rules for `IntValue` and `FloatValue` (no leading zeros, no leading plus, a digit on both sides of the point) are GraphQL grammar and stay in Wesley; Bunny's existing decimal rule accepts `+`, `5.` and `.5` and reads a negative zero as zero. The recommendation is that Bunny define one strict core grammar, `[-] digits [. digits] [(e|E) [+-] digits]` with at least one digit on each side of a point that is present, and that a consumer with a wider or narrower grammar validates its own token first and passes the parts. `NaN` and `Infinity` are not numerals in this grammar and are refused as malformed.
+The ratified grammar (Q2) is one strict core grammar, `[-] digits [. digits] [(e|E) [+-] digits]` with at least one digit on each side of a point that is present, and existing Q32.32 decimal parsing (`bunny-decimal-q32-32/1`) is left untouched. GraphQL's rules for `IntValue` and `FloatValue` (no leading zeros, no leading plus, a digit on both sides of the point) are GraphQL grammar and stay in Wesley; a consumer with a wider or narrower grammar validates its own token first and passes the parts. `NaN` and `Infinity` are not numerals in this grammar and are refused as malformed.
+
+Resource bounds are set in flyingrobots/bunny#520 subject to a conformance requirement (amendment A3, Q3): significant digits are distinct from total literal length. For example, the worst-case exact decimal expansion of a finite binary64 value has 767 significant digits, whereas the smallest positive subnormal (`2^-1074`) requires 1,074 fractional positions in its exact decimal expansion (`0.000…49406564584124654…`). Parser digit limits, exponent limits, and total input length limits must accommodate every canonical output permitted by the profile so that canonical round-tripping never fails on a resource bound.
 
 ### 4.3 Exact classification
 
 Classification answers questions about the literal's exact rational value without converting it: whether it is zero, whether it is mathematically integral, and, for a target profile, whether it is exactly representable, rounds, overflows or underflows. It is decided from the text, so `9007199254740993`, `9007199254740993.0` and `9007199254740993e0` classify identically, and `1e300` is integral although no digit string spells it out. Parley-vous already classifies this way, "decided from the text" ([0007, Table 7](0007-numerical-policy-inventory.md#parley-vous-and-reader)).
 
-### 4.4 `binary64.finite/v1`
+### 4.4 `bunny.binary64.finite/v1`
 
 The value domain is the finite IEEE 754 binary64 values, including both zeros and the subnormals, and excluding `NaN` and the infinities. The profile has no arithmetic. Table 5 states each rule a profile must state.
 
-| Rule | `binary64.finite/v1` (proposed) |
+| Rule | `bunny.binary64.finite/v1` (ratified) |
 | --- | --- |
 | Value domain | Finite binary64, with `-0` distinct from `+0` and subnormals included |
 | Exceptional values | `NaN` and infinities are not in the domain; nothing produces them |
@@ -173,21 +175,23 @@ The value domain is the finite IEEE 754 binary64 values, including both zeros an
 | Canonical encoding | The 64 bits; byte order is a property of the carrying format and is stated by the consumer's codec |
 | Arithmetic | None |
 
-_Table 5. The rules of `binary64.finite/v1`. Because `NaN` is excluded, bit equality is a sound equality and a total order exists._
+_Table 5. The rules of `bunny.binary64.finite/v1`. Because `NaN` is excluded, bit equality is a sound equality and a total order exists._
 
-Whether equality should instead follow IEEE, where `-0 == +0`, is open question Q5. Bit equality is recommended because the profile exists for identity and hashing, where two encodings of "the same" value are the failure being prevented.
+Equality is ratified as bit equality, keeping `-0` and `+0` distinct (Q5), because the profile exists for identity and hashing, where two encodings of "the same" value are the failure being prevented.
 
 ### 4.5 Conversion policies: conversion is not admission
 
-Bunny provides several conversion policies for the profile, and each consumer selects one. A policy never becomes an unconditional restriction on other consumers. Table 6 gives the three policies proposed for the first deliverable.
+Bunny provides several conversion policies for the profile, and each consumer selects one. A policy never becomes an unconditional restriction on other consumers. Table 6 gives the three ratified policies for the first deliverable (D6, amendment A1).
 
 | Policy (illustrative name) | Mathematically integral literal | Non-integral literal | Nonzero literal that rounds to zero |
 | --- | --- | --- | --- |
-| `Exact` | Accepted only if exactly representable | Accepted only if exactly representable | Refused: underflow |
-| `RoundNearestTiesEven` | Correctly rounded, reported as rounded | Correctly rounded, reported as rounded | Rounded to zero with the literal's sign, reported as rounded |
-| `ExactIntegralOtherwiseRound` | Accepted only if exactly representable; otherwise refused: precision loss | Correctly rounded, ties to even | Refused: underflow |
+| `Exact` | Accepted only if exactly representable (`Exact`) | Accepted only if exactly representable (`Exact`) | Refused: underflow |
+| `RoundNearestTiesEven` | `Exact` if exactly representable; otherwise correctly rounded (ties to even), reported as `Rounded` | `Exact` if exactly representable; otherwise correctly rounded (ties to even), reported as `Rounded` | Rounded to zero with the literal's sign, reported as `Rounded` |
+| `ExactIntegralOtherwiseRound` | Accepted only if exactly representable (`Exact`); otherwise refused: precision loss | `Exact` if exactly representable; otherwise correctly rounded (ties to even), reported as `Rounded` | Refused: underflow |
 
-_Table 6. Proposed conversion policies. The third is the owner's ruling for GraphQL `Float`; the second is conventional correctly rounded conversion, which Bunny must also provide._
+_Table 6. Ratified conversion policies (D6, amendment A1). The third is the owner's ruling for GraphQL `Float`; the second is conventional correctly rounded conversion, which Bunny must also provide._
+
+Rounding policy and conversion outcome are independent (amendment A1): the outcome (`Exact` versus `Rounded`) describes what actually happened to the input, not merely what the policy permits. Under `RoundNearestTiesEven`, an exactly representable input (such as `1`, `1.0`, or `0.5`) reports `Exact`, whereas an inexact or underflowing input reports `Rounded`.
 
 `ExactIntegralOtherwiseRound` is what Wesley selects. It applies to mathematically integral values, not to integer-looking spellings, which is why `1e300` and `1e23` are refused and `1e22` is accepted. Refusing `1e300` is Wesley's admission decision about its inputs. It is not a property of the binary64 value domain, where the nearest value to 10^300 is a perfectly good finite number, and it is not something the GraphQL specification unambiguously requires.
 
@@ -211,23 +215,30 @@ enum ConversionError {
 
 _Listing 1. An illustrative result shape (not runnable, not an API). The point is that "exact" and "rounded" are different successes, and every refusal has a distinct, typed cause._
 
-Whether the policy set is a closed enumeration or composed from independent axes (integral rule, fraction rule, underflow rule) is open question Q4. Either way, a policy has an identifier, and a consumer that binds a profile into an artifact binds the policy too.
+The policy set is ratified as a closed, named set for v1 (Q4). Each policy has an identifier, and a consumer that binds a profile into an artifact binds the policy too.
 
 ### 4.6 Canonical encoding and round-trip text
 
 The canonical encoding of a value is its 64 bits. Canonical text is the harder part, because it must satisfy the owner's rule that "the formatter must never emit a spelling the parser refuses", and that rule depends on the policy.
 
-Shortest round-trip formatting, the usual choice, breaks the rule under `ExactIntegralOtherwiseRound`. The binary64 value nearest to 10^23 is exactly 99999999999999991611392. Its shortest round-trip text is `1e23`, which the policy refuses as precision loss. The same holds for every integral value at or above 2^53 whose shortest text is not its exact value, which includes the largest finite value: `1.7976931348623157e308` is integral and inexact, and is refused. So the proposal is that **canonical text is defined per conversion policy**, with one invariant for all of them: the canonical text of a value, converted under the same policy, gives `Exact` or `Rounded` with the same 64 bits. Table 7 gives the recommendation.
+Shortest round-trip formatting, the usual choice, breaks the rule under `ExactIntegralOtherwiseRound`. The binary64 value nearest to 10^23 is exactly 99999999999999991611392. Its shortest round-trip text is `1e23`, which the policy refuses as precision loss. The same holds for every integral value at or above 2^53 whose shortest text is not its exact value, which includes the largest finite value: `1.7976931348623157e308` is integral and inexact, and is refused. Therefore **canonical text is defined per conversion policy**, and must satisfy all four properties of the ratified canonicalization law (D7, amendment A2):
+
+- **Closure:** for every value in the profile domain, the canonical formatter emits a spelling accepted by the parser under the same policy, within the profile's ratified resource bounds (amendment A3).
+- **Round-trip:** parsing and converting the canonical text under the same policy yields `Exact` or `Rounded` with the identical 64 bits.
+- **Uniqueness:** each value in the domain has exactly one canonical spelling under a given policy, enforced by deterministic tie-breaking and notation-selection rules.
+- **Idempotence:** formatting the converted value of any canonical text produces the identical canonical text (`format(convert(format(v))) == format(v)`).
+
+Table 7 gives the ratified rules per policy.
 
 | Policy | Canonical text of an integral value | Canonical text of a non-integral value |
 | --- | --- | --- |
 | `RoundNearestTiesEven` | Shortest digits that round-trip | Shortest digits that round-trip |
 | `ExactIntegralOtherwiseRound` | The exact decimal expansion, up to 309 digits | Shortest digits that round-trip |
-| `Exact` | The exact decimal expansion | The exact decimal expansion, up to 767 significant digits |
+| `Exact` | The exact decimal expansion | The exact decimal expansion (up to 767 significant digits; up to 1,074 fractional positions for the smallest subnormal) |
 
-_Table 7. Recommended canonical text by policy. Under Wesley's policy a large `Float` default is written out in full, which is long and is the only spelling its own parser accepts._
+_Table 7. Ratified canonical text by policy (D7, amendments A2 and A3). Under Wesley's policy, equivalent exact exponent spellings (such as `1e22` or `99999999999999991611392e0`) are also accepted by the parser; the formatter selects one unique canonical spelling (the exact decimal expansion) to guarantee uniqueness and idempotence._
 
-The exact spelling within those rules (whether an integral value carries `.0`, when an exponent is used, the form of negative zero) is open question Q6. Wesley's pull request currently pins the bytes `1.0` for the value one ([0007, Table 3](0007-numerical-policy-inventory.md#wesley)); whatever Bunny chooses, Wesley's canonical JSON and normalized SDL then use Bunny's formatter and stop using `serde_json`'s number formatting for `Float`.
+Per Q6, canonical formatting preserves `1.0` and `-0.0`, and all remaining spelling, notation-selection, and tie-breaking rules are pinned in flyingrobots/bunny#520 and its conformance corpus. Per amendment A3, the parser's digit limits, exponent limits, and total input length limits must accommodate every canonical output permitted by the profile (including the 1,074 fractional positions of the smallest subnormal under `Exact`, which exceeds its 767 significant digits). Wesley's canonical JSON and normalized SDL then use Bunny's formatter and stop using `serde_json`'s number formatting for `Float`.
 
 ### 4.7 Seed conformance vectors
 
@@ -259,9 +270,9 @@ The owner's ruling table and his later additions are the seed of the conformance
 | `NaN` | Refuse: malformed | Refuse: malformed | none | Owner |
 | `Infinity` | Refuse: malformed | Refuse: malformed | none | Owner |
 
-_Table 8. Seed vectors. "Owner" rows are the owner's decided cases; "Derived" rows are proposed by this draft to put an exactly representable neighbour beside each refusal and to mark the subnormal boundary, and need the owner's confirmation._
+_Table 8. Seed vectors (confirmed under D8). "Owner" rows are the owner's original decided cases; all six "Derived" rows (`9007199254740992`, `9007199254740994`, `99999999999999991611392`, `3e-324`, `2e-324`, `1.7976931348623157e308`) were verified and confirmed on 2026-12-14._
 
-The bit patterns in Table 8 were computed on 2026-12-09 with CPython's `float()`, which is correctly rounded, and compared with exact rational arithmetic to decide "exact"; they are a reference for review, not the output of any Bunny code. The owner's ruling says "preserve signed zero" for `-0.0`; whether `-0` and `-0e5`, which have no fractional part, also give negative zero is open question Q7. The lossless form keeps the sign in all three, so the recommendation is yes, for the reason the ruling gives: equivalent spellings get equivalent treatment.
+The bit patterns in Table 8 were computed on 2026-12-09 with CPython's `float()`, which is correctly rounded, and compared with exact rational arithmetic to decide "exact"; they are a reference for review, not the output of any Bunny code. Under D8 and Q7, signed zero is preserved across equivalent spellings: `-0`, `-0.0`, and `-0e5` all produce `8000000000000000`, while `0`, `0.0`, and `0e5` produce `0000000000000000`. Under `RoundNearestTiesEven`, negative nonzero inputs rounding to zero also produce `-0.0` (`8000000000000000`).
 
 ### 4.8 What Wesley consumes
 
@@ -285,21 +296,21 @@ The first deliverable is complete when the seven items in §4.1 exist in `bunny-
 
 The first deliverable is one profile of a family, and the rest of the family is proposed as a direction only. This section lists the candidates and what each would need, so that ratifying the direction does not ratify five designs.
 
-| Candidate (owner's proposed name) | Value domain | Computes | Exists today | Needs before adoption |
+| Candidate (ratified `bunny.` namespace per D4) | Value domain | Computes | Exists today | Needs before adoption |
 | --- | --- | --- | --- | --- |
-| `binary64.finite/v1` | Finite binary64 | No | Nowhere | §4 |
-| `integer.exact/v1` | Integers within a declared bound | Open | Parley-vous's exact integers; Ambyte's width-checked literals | Its own proposal: bounds, encoding, relation to fixed widths |
-| `decimal.exact/v1` | Decimal fractions within a declared bound | Open | Parley-vous's exact decimal rule | Its own proposal |
-| `q32_32.checked/v1` | Signed Q32.32 | Yes: checked add, sub, neg, mul, div | In `bunny-num` without an identifier; named by Ambyte | A Bunny-owned identifier and vectors; no behaviour change |
-| `binary64.ieee/v1` | All of IEEE 754 binary64 | Yes | Nowhere | A decision on whether Bunny computes in float at all |
+| `bunny.binary64.finite/v1` | Finite binary64 | No | Nowhere | §4 (ratified for flyingrobots/bunny#520) |
+| `bunny.integer.exact/v1` | Integers within a declared bound | Open | Parley-vous's exact integers; Ambyte's width-checked literals | Its own proposal: bounds, encoding, relation to fixed widths |
+| `bunny.decimal.exact/v1` | Decimal fractions within a declared bound | Open | Parley-vous's exact decimal rule | Its own proposal |
+| `bunny.q32_32.checked/v1` | Signed Q32.32 | Yes: checked add, sub, neg, mul, div | In `bunny-num` without an identifier; named by Ambyte | A Bunny-owned identifier, executable equivalence verification of `sqrt_u128` delegation against v0.6.0 (amendment A4), and vectors; no behaviour change |
+| `bunny.binary64.ieee/v1` (reserved candidate, not ratified) | All of IEEE 754 binary64 | Yes | Nowhere | Deferred without commitment (D14); requires a decision on whether Bunny computes in float at all |
 
-_Table 9. Candidate profiles. Only the first row is requested now; the fourth is mostly a naming and conformance exercise; the last conflicts with Bunny's code standard._
+_Table 9. Candidate profiles under the ratified `bunny.` namespace (D4, D14). Only the first row is implemented now; the fourth is mostly a naming and conformance exercise (subject to amendment A4); the last is reserved and deferred without commitment._
 
-Three points about the family need a decision now, because the first deliverable sets precedents for them.
+Three points about the family are settled by ratification, because the first deliverable sets precedents for them.
 
-- **Identifier spelling.** Bunny's existing contract identifiers are spelt `bunny-<name>/<n>` (`bunny-lerp/1`); the owner's profile names are dotted with a `v` (`binary64.finite/v1`); Ambyte's label is `bunny.q32_32.checked/v1`; and the generator's scalar profile is `q32.32` ([0007, Table 9, row 1](0007-numerical-policy-inventory.md#inconsistencies)). One spelling should be chosen for numerical profiles and the others mapped to it (decision D4).
-- **The Constitution.** [`NUMERIC_CONSTITUTION.md`](../NUMERIC_CONSTITUTION.md) is titled "Deterministic Q32.32 Math" and is a living reference. The proposal is that it becomes the constitution of the profile family: general articles (the three-way separation, the profile obligations, the binding rule, the conformance requirement) followed by one part per profile, with the present text as the Q32.32 part. It is amended only when the corresponding code and tests land.
-- **The float rule.** Rule 2 of [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md) permits native float "only as boundary convenience formats". `binary64.finite/v1` is consistent with the rule's intent, because it has no arithmetic and its conversion is integer-only, but it makes a binary64 value a canonical, hash-bound representation, which the standard's sentence "DTO float formats are lossy boundary formats and must not be used as canonical snapshots" speaks against. The standard needs an amendment that says a profile-governed binary64 value is canonical for consumers that select that profile and is still not canonical geometry (decision D5). `binary64.ieee/v1` goes further and would need float arithmetic; this draft recommends deferring it without commitment.
+- **Identifier spelling (D4).** Bunny's numerical profiles use the `bunny.` namespace prefix: `bunny.binary64.finite/v1`, `bunny.q32_32.checked/v1`, `bunny.integer.exact/v1`, and `bunny.decimal.exact/v1`, with `bunny.binary64.ieee/v1` reserved as an unratified candidate. Existing published identifiers (`bunny-lerp/1`, `q32.32`, `i64-le-q32.32`) remain untouched until explicitly migrated; an alias or mapping is not permission to silently reinterpret historical artifacts.
+- **The Constitution (D12).** [`NUMERIC_CONSTITUTION.md`](../NUMERIC_CONSTITUTION.md) is titled "Deterministic Q32.32 Math" and is a living reference. It becomes the constitution of the profile family: general articles (the three-way separation, the profile obligations, the binding rule, the conformance requirement) followed by one part per profile, with the present text as the Q32.32 part. It is amended only when the corresponding code and tests land.
+- **The float rule (D5, D14).** Rule 2 of [`CODE_STANDARDS.md`](../../CODE_STANDARDS.md) permits native float "only as boundary convenience formats". `bunny.binary64.finite/v1` is consistent with the rule's intent, because it has no arithmetic and its conversion is integer-only, but it makes a binary64 value a canonical, hash-bound representation, which the standard's sentence "DTO float formats are lossy boundary formats and must not be used as canonical snapshots" speaks against. Rule 2 is ratified in principle to be amended alongside flyingrobots/bunny#520 so a profile-governed binary64 value is canonical for consumers that select that profile and is still not canonical geometry (D5). `bunny.binary64.ieee/v1` goes further and would need float arithmetic; it is deferred without commitment (D14).
 
 The family is the direction; the only commitment is that each later profile arrives by its own proposal and extends the same Constitution.
 
@@ -310,12 +321,12 @@ The proposal keeps eight concerns separate so that a change to one is visible an
 | Concern | Specified by | In the first deliverable |
 | --- | --- | --- |
 | Lossless literal representation | The literal form, shared by every profile | §4.2 |
-| Semantic value domains | Each profile | `binary64.finite/v1`, §4.4 |
+| Semantic value domains | Each profile | `bunny.binary64.finite/v1`, §4.4 |
 | Conversion and refusal rules | Conversion policies within a profile | §4.5 |
 | Arithmetic semantics | Computing profiles only | None |
 | Equality and ordering | Each profile | §4.4 |
 | Canonical encoding and digest identity | Each profile for the bits; each policy for canonical text; the consumer for byte order and digest framing | §4.6 |
-| Resource bounds | The literal form and each conversion | §4.2, open question Q3 |
+| Resource bounds | The literal form and each conversion | §4.2, §4.6 (amendment A3, Q3) |
 | Cross-language conformance | The conformance corpus | §4.7, §7 |
 
 _Table 10. The eight concerns. Digest identity is split on purpose: Bunny fixes the number's bits and text, and the consumer fixes how those enter a hash._
@@ -328,7 +339,7 @@ A profile is only shared if implementations in different languages can be checke
 
 Bunny's Constitution already requires that "Optimized arithmetic must have a simple reference implementation or externally generated golden vectors", and its contributor guide tells authors not to "regenerate golden fixtures casually". Parley-vous already runs one numeric corpus in Rust and TypeScript ([0007, Table 7](0007-numerical-policy-inventory.md#parley-vous-and-reader)). Bunny's own numeric vectors are inline in Rust tests today, with no shared file ([0007, Table 2](0007-numerical-policy-inventory.md#bunny)).
 
-The corpus for the first deliverable holds, per row, the literal, the policy identifier, the expected outcome, and the expected bits and canonical text when accepted. Its file format, its location in the repository, and whether it ships inside the published crate are open question Q8. A TypeScript implementation is not part of the first deliverable, and nothing may claim cross-language conformance until a second implementation runs the corpus.
+The corpus for the first deliverable holds, per row, the literal, the policy identifier, the expected outcome, and the expected bits and canonical text when accepted. Per Q8, it is stored as language-neutral JSON Lines, version-controlled in the repository, and included in the published crate. A TypeScript implementation is not part of the first deliverable, and nothing may claim cross-language conformance until a second implementation runs the corpus.
 
 ## 8. Migration stance
 
@@ -371,48 +382,59 @@ The recommendation stays with `bunny-num`, on the condition that the minimum Rus
 
 ## 11. Open questions
 
-These questions are not answered by the evidence and need the owner or a later design. Each has a recommendation where one can be defended.
+All eleven open questions from the draft were ruled on by James Ross (`flyingrobots`) on 2026-12-14. Table 12 records each question and its ratified resolution.
 
-| # | Question | Recommendation |
+| # | Question | Ruling (2026-12-14) |
 | --- | --- | --- |
-| Q1 | Does ratification widen Bunny's charter in its README, capability map and crate description? | Yes, in the implementation change, not before |
-| Q2 | Which grammar does Bunny's literal parser accept, and does `bunny-decimal-q32-32/1` later move onto it? | A strict core grammar (§4.2); leave the decimal rule alone for now |
-| Q3 | What are the digit and exponent bounds of the literal form? | Decide in the implementation issue, with the bound large enough for the 767-digit worst case of exact binary64 text, and state it as part of the profile |
-| Q4 | Are policies a closed set or composed from axes? | A closed, named set for v1; three policies (§4.5) |
-| Q5 | Is equality in `binary64.finite/v1` bit equality or IEEE equality? | Bit equality |
-| Q6 | What is the exact canonical spelling (`.0`, exponent form, negative zero)? | Decide with Wesley's canonical JSON needs in view; pin in the corpus |
-| Q7 | Do `-0` and `-0e5` give negative zero? | Yes |
-| Q8 | Corpus file format, location, and whether it ships in the crate | A line-oriented text or JSON file under `crates/bunny-num/tests/`, shipped in the package so packaged tests run |
-| Q9 | Does `bunny-num` 0.7.x change any bit of the checked Q32.32 subset that Ambyte and Echo pin at 0.6.0? | Not checked; answer before naming `q32_32.checked/v1` |
-| Q10 | Does `bunny-num` build on Rust 1.88 today? | Not tested; needed for D11 |
-| Q11 | Should the defects and stale documents found in other repositories ([0007, Table 9, rows 13 and 14](0007-numerical-policy-inventory.md#inconsistencies)) be filed there? | Yes, as `bad-code` issues, after the owner has seen them |
+| Q1 | Does ratification widen Bunny's charter in its README, capability map and crate description? | Expand Bunny charter alongside implementation (flyingrobots/bunny#520). |
+| Q2 | Which grammar does Bunny's literal parser accept, and does `bunny-decimal-q32-32/1` later move onto it? | Approve strict core literal grammar (§4.2); leave existing Q32.32 parsing untouched. |
+| Q3 | What are the digit and exponent bounds of the literal form? | Set resource bounds in flyingrobots/bunny#520, subject to amendment A3 (parser digit limits, exponent limits, and total input length must accommodate every canonical output permitted by the profile, distinguishing 767 significant digits from 1,074 fractional positions). |
+| Q4 | Are policies a closed set or composed from axes? | Closed, named policy set for v1 (§4.5). |
+| Q5 | Is equality in `bunny.binary64.finite/v1` bit equality or IEEE equality? | Bit equality; signed zeros remain distinct. |
+| Q6 | What is the exact canonical spelling (`.0`, exponent form, negative zero)? | Preserve `1.0` and `-0.0`; pin all formatting and tie-breaking rules in flyingrobots/bunny#520. |
+| Q7 | Do `-0` and `-0e5` give negative zero? | Yes — preserve signed zero across equivalent spellings (`-0`, `-0.0`, `-0e5` → `8000000000000000`; `0`, `0.0`, `0e5` → `0000000000000000`; negative nonzero rounding to zero under `RoundNearestTiesEven` → `8000000000000000`). |
+| Q8 | Corpus file format, location, and whether it ships in the crate | Language-neutral JSON Lines, version-controlled and included in the published crate. |
+| Q9 | Does `bunny-num` 0.7.x change any bit of the checked Q32.32 subset that Ambyte and Echo pin at 0.6.0? | Provisionally supported by `git diff v0.6.0..v0.7.1 -- crates/bunny-num/src/fixed_q32_32.rs` (only `sqrt_u128` delegates to `crate::isqrt_u128`); source inspection is not proof of behavioral equivalence, so executable equivalence verification (boundary, rounding, and error behavior) is deferred to `bunny.q32_32.checked/v1` adoption (amendment A4; not a blocker for flyingrobots/bunny#520). |
+| Q10 | Does `bunny-num` build on Rust 1.88 today? | Verified empirically on 2026-12-14 with Rust `1.88.0` (`6b00bc388 2025-06-23`): `rustup run 1.88.0 cargo check --ignore-rust-version -p bunny-num` (PASS), `rustup run 1.88.0 cargo check --ignore-rust-version -p bunny-num --no-default-features` (PASS), `rustup run 1.88.0 cargo test --ignore-rust-version -p bunny-num` (PASS, complete test suite, 0 failures), and unpacked `bunny-num-0.7.1.crate` (`cargo package -p bunny-num --no-verify`) built and passed `check`, `check --no-default-features`, and `test --lib` under `rustup run 1.88.0 cargo ... --ignore-rust-version`. flyingrobots/bunny#520 will lower `bunny-num`'s declared `rust-version` to `"1.88"`, add a permanent MSRV CI gate, and repeat all four checks after implementation. |
+| Q11 | Should the defects and stale documents found in other repositories ([0007, Table 9, rows 13 and 14](0007-numerical-policy-inventory.md#inconsistencies)) be filed there? | File evidence-backed follow-up issues separately; do not block flyingrobots/bunny#520. |
 
-_Table 12. Open questions. Q3, Q6 and Q8 can be settled inside the implementation issue; the others need the owner._
+_Table 12. Resolutions of open questions Q1–Q11, ratified on 2026-12-14. No open question remains unruled._
+
+All eleven open questions are resolved, unblocking flyingrobots/bunny#520 with no remaining ambiguity in scope, grammar, formatting, corpus format, or MSRV.
 
 ## 12. Decisions to ratify
 
-The owner is asked to decide the following. Decisions D1 to D9 are needed before the first deliverable starts; D10 to D14 can follow but affect the releases.
+James Ross (`flyingrobots`) ratified decisions D1–D14 with amendments A1–A4 on 2026-12-14 (flyingrobots/bunny#519). Table 13 records each decision and its exact ruling, and Table 14 summarizes the four amendments applied to this specification.
 
-| # | Decision | This draft recommends |
+| # | Decision | Ruling (2026-12-14) |
 | --- | --- | --- |
-| D1 | Bunny owns numerical semantics for the ecosystem, and the binding rule in §3.1 holds as written | Ratify |
-| D2 | The responsibilities in Table 3, including that Continuum only binds identities | Ratify |
-| D3 | The first deliverable is exactly §4.1 and the release prerequisite does not grow beyond it | Ratify |
-| D4 | One spelling for numerical profile identifiers, and whether it carries a `bunny.` prefix | Choose; then map `q32.32`, `i64-le-q32.32` and Ambyte's label to it |
-| D5 | Amend Rule 2 of the code standard to give profile-governed binary64 a canonical place | Ratify the amendment in principle; text lands with the code |
-| D6 | The three conversion policies in Table 6 and that Wesley selects `ExactIntegralOtherwiseRound` | Ratify |
-| D7 | Canonical text is defined per policy, with exact expansions for integral values under Wesley's policy (Table 7) | Ratify; the alternative is to drop the formatter rule |
-| D8 | The derived rows in Table 8 and the signed-zero answer in Q7 | Confirm or correct each |
-| D9 | The capability lives in `bunny-num`, with no dependencies, no `alloc` and integer-only conversion | Ratify, subject to D11 |
-| D10 | How `bunny-wesley`'s dependency on `wesley-core` is treated under the dependency-direction rule, and the release order in §3.3 | Explicit exception for now |
-| D11 | Wesley raises its minimum Rust version to 1.96, or `bunny-num` declares and tests a lower one | Decide after Q10 is answered |
-| D12 | The Constitution becomes the constitution of the profile family (§5) | Ratify the direction |
-| D13 | The migration stance in §8 | Ratify |
-| D14 | The long-term candidates in Table 9 are a direction only, and `binary64.ieee/v1` is deferred without commitment | Ratify |
+| D1 | Bunny owns numerical semantics for the ecosystem, and the binding rule in §3.1 holds as written | Ratified (Bunny owns numerical semantics; §3.1 binding rule holds as written) |
+| D2 | The responsibilities in Table 3, including that Continuum only binds identities | Ratified (Table 3 responsibilities; Continuum only binds identities) |
+| D3 | The first deliverable is exactly §4.1 and the release prerequisite does not grow beyond it | Ratified; scope frozen to §4.1 |
+| D4 | One spelling for numerical profile identifiers, and whether it carries a `bunny.` prefix | Ratified with `bunny.` namespace prefix: `bunny.binary64.finite/v1`, `bunny.q32_32.checked/v1`, `bunny.integer.exact/v1`, `bunny.decimal.exact/v1`; `bunny.binary64.ieee/v1` reserved candidate, not ratified. Existing published identifiers remain untouched until explicitly migrated; an alias or mapping is not permission to silently reinterpret historical artifacts |
+| D5 | Amend Rule 2 of the code standard to give profile-governed binary64 a canonical place | Ratified in principle (Rule 2 amendment text lands with implementation in flyingrobots/bunny#520) |
+| D6 | The three conversion policies in Table 6 and that Wesley selects `ExactIntegralOtherwiseRound` | Ratified with clarification A1 (Table 6 corrected so `RoundNearestTiesEven` reports `Exact` for exact inputs and `Rounded` for inexact/underflow inputs — outcome describes what actually happened, not merely what policy permits) |
+| D7 | Canonical text is defined per policy, with exact expansions for integral values under Wesley's policy (Table 7) | Ratified with clarification A2 (canonicalization law strengthened to require all four properties: Closure, Round-trip, Uniqueness, Idempotence; deterministic tie-breaking and notation-selection rules; corrected the claim that full decimal expansion is the only spelling accepted by Wesley's policy — equivalent exact exponent spellings are accepted too, and the formatter selects one canonical spelling) |
+| D8 | The derived rows in Table 8 and the signed-zero answer in Q7 | Confirmed — all six derived vectors in Table 8 verified (`9007199254740992`, `9007199254740994`, `99999999999999991611392`, `3e-324`, `2e-324`, `1.7976931348623157e308`), and Q7 = Yes (`-0`, `-0.0`, `-0e5` all produce `8000000000000000`; `0`, `0.0`, `0e5` produce `0000000000000000`; under `RoundNearestTiesEven`, negative nonzero inputs rounding to zero also produce `-0.0` / `8000000000000000`) |
+| D9 | The capability lives in `bunny-num`, with no dependencies, no `alloc` and integer-only conversion | Ratified (`bunny-num`, zero dependencies, `no_std`, no `alloc`, integer-only conversion) |
+| D10 | How `bunny-wesley`'s dependency on `wesley-core` is treated under the dependency-direction rule, and the release order in §3.3 | Ratified as documented explicit exception for `bunny-wesley -> wesley-core` (generator adapter only, not the numerical foundation) |
+| D11 | Wesley raises its minimum Rust version to 1.96, or `bunny-num` declares and tests a lower one | Ratified — test and retain Rust `1.88` for `bunny-num` (lower `bunny-num`'s declared MSRV to `1.88` with a permanent MSRV CI gate in flyingrobots/bunny#520; do not raise Wesley's MSRV, do not create `bunny-literal`, do not lower MSRV of unrelated Bunny crates) |
+| D12 | The Constitution becomes the constitution of the profile family (§5) | Ratified direction (`NUMERIC_CONSTITUTION.md` becomes constitution of the profile family) |
+| D13 | The migration stance in §8 | Ratified (§8 migration stance) |
+| D14 | The long-term candidates in Table 9 are a direction only, and `bunny.binary64.ieee/v1` is deferred without commitment | Ratified as direction only (`bunny.binary64.ieee/v1` deferred without commitment) |
 
-_Table 13. Decisions for the owner. Nothing is implemented until D1 to D9 are decided._
+_Table 13. Ratified decisions D1–D14 (James Ross, `flyingrobots`, 2026-12-14). Implementation proceeds in flyingrobots/bunny#520 under these exact rulings._
 
-The planning issues are grouped under flyingrobots/bunny#522: flyingrobots/bunny#519 records the ratification, flyingrobots/bunny#520 is the implementation of §4 with a test plan built on Table 8, and flyingrobots/bunny#521 is the Bunny release that ships it. flyingrobots/wesley#1031 lists flyingrobots/bunny#521 in its `.blocked_by`, so the Wesley release flyingrobots/wesley#1112 waits on it transitively.
+| Amendment | Section | Ratified change |
+| --- | --- | --- |
+| A1 | §4.5, Table 6 | `RoundNearestTiesEven` reports `Exact` for exact inputs and `Rounded` for inexact or underflowing inputs; rounding policy and conversion outcome are independent (outcome describes what actually happened, not merely what the policy permits). |
+| A2 | §4.6, Table 7 | Canonicalization law requires all four properties (Closure, Round-trip, Uniqueness, Idempotence) plus deterministic tie-breaking and notation-selection rules; corrected the claim that full decimal expansion is the only spelling accepted by Wesley's policy (equivalent exact exponent spellings are also accepted, and the formatter selects one canonical spelling). |
+| A3 | §4.2, §4.6, Q3 | Significant digits (worst case 767) are distinct from literal length (smallest positive subnormal exact decimal expansion needs 1,074 fractional positions); it is a conformance requirement that parser digit limits, exponent limits, and total input length accommodate every canonical output permitted by the profile. |
+| A4 | §5, Q9 | Source inspection (`git diff v0.6.0..v0.7.1 -- crates/bunny-num/src/fixed_q32_32.rs`, showing only `sqrt_u128` delegating to `crate::isqrt_u128`) is provisionally encouraging, not proof of behavioral equivalence; before assigning `bunny.q32_32.checked/v1`, verify the delegated implementation against the previous one via executable vectors covering boundary, rounding, and error behavior (not a blocker for flyingrobots/bunny#520). |
+
+_Table 14. Summary of amendments A1–A4 applied upon ratification on 2026-12-14._
+
+The planning issues are grouped under flyingrobots/bunny#522: flyingrobots/bunny#519 records the ratification, flyingrobots/bunny#520 is the implementation of §4 with a test plan built on Table 8 and amendments A1–A3, and flyingrobots/bunny#521 is the Bunny release that ships it. flyingrobots/wesley#1031 lists flyingrobots/bunny#521 in its `.blocked_by`, so the Wesley release flyingrobots/wesley#1112 waits on it transitively.
 
 ## Appendices
 
@@ -427,4 +449,4 @@ The planning issues are grouped under flyingrobots/bunny#522: flyingrobots/bunny
 
 ### Colophon
 
-Written on 2026-12-09 by Fable 5.2 (an AI agent) for James Ross, whose proposal and rulings it records. Evidence is from the inventory at the commits it lists; the bit patterns in Table 8 were computed with CPython. Checked with `markdownlint-cli2` and `wide-md --check` as recorded in the pull request. Human review is pending, and nothing here is ratified.
+Originally drafted on 2026-12-09 by Fable 5.2 (an AI agent) for James Ross, whose proposal and rulings it records. Ratified with amendments A1–A4 and open-question resolutions Q1–Q11 by James Ross (`flyingrobots`) on 2026-12-14 (recorded on 2026-12-14 in flyingrobots/bunny#519). Evidence is from the inventory at the commits it lists; the bit patterns in Table 8 were computed with CPython, and Q10 was verified empirically with Rust `1.88.0` (`6b00bc388 2025-06-23`). Checked with `markdownlint-cli2`, `wide-md --check`, and `cargo run --locked -p xtask -- topic-docs` as recorded in pull request flyingrobots/bunny#523.
