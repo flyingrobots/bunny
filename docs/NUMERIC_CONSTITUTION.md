@@ -1,9 +1,42 @@
-# Numeric Constitution — Deterministic Q32.32 Math
+# Numeric Constitution — Versioned Numerical Profiles
 
-This document defines the arithmetic law for Bunny's canonical fixed-point math.
+This document defines the numerical law for Bunny's versioned numerical profiles.
 When this document and implementation disagree, one of them is wrong. Usually both need tests.
 
-`docs/topics/coordinate-law/` defines what canonical numbers mean when they are
+## General Articles (Profile Family)
+
+1. **Three-way separation:** A parse boundary produces a bounded, lossless literal and stops;
+   no conversion happens until the target profile and its conversion policy are known.
+   Representation determinism and computation determinism are separate guarantees.
+2. **Binding ownership:** Bunny owns numerical semantics for the ecosystem as explicitly
+   identified, versioned profiles under the `bunny.` namespace. Consumers select a profile
+   and a conversion policy; they do not reinvent conversion algorithms, exactness tests, or
+   canonical number formatting downstream.
+3. **Conformance:** Every profile ships executable golden vectors; cross-language profiles
+   carry a language-neutral JSON Lines conformance corpus inside `bunny-num`.
+
+## Part 1: Finite Binary64 (`bunny.binary64.finite/v1`)
+
+`bunny.binary64.finite/v1` (`BINARY64_FINITE_PROFILE_ID`) governs finite IEEE 754 binary64
+values (`Binary64Finite`) with no arithmetic:
+
+- **Domain:** Finite binary64 including both signed zeros and subnormals; `NaN` and infinities
+  are excluded.
+- **Equality and ordering:** Bit equality (`-0.0 != +0.0`) and total numeric order
+  (`-0.0 < +0.0`).
+- **Integer-only conversion:** Parsing (`DecimalLiteral`), exact classification
+  (`Binary64Class`), conversion under `ConversionPolicy` (`Exact`, `RoundNearestTiesEven`,
+  `ExactIntegralOtherwiseRound`), and policy-aware canonical formatting run in `#![no_std]`
+  with zero `alloc`, zero `unsafe`, and zero float arithmetic. Native `f64` appears only at
+  `try_from_f64` and `to_f64`.
+- **Canonical text:** Defined per policy and guaranteed to satisfy Closure, Round-trip,
+  Uniqueness, and Idempotence within the parser's resource bounds.
+- **Living specification and corpus:** [`docs/topics/finite-binary64/`](topics/finite-binary64/)
+  and `crates/bunny-num/corpus/binary64_finite_v1.jsonl`.
+
+## Part 2: Deterministic Q32.32 Math
+
+`docs/topics/coordinate-law/` defines what canonical Q32.32 numbers mean when they are
 used as coordinates, vectors, directions, normals, transforms, projections, or
 viewport values.
 

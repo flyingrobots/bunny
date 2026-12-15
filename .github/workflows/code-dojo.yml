@@ -118,3 +118,34 @@ jobs:
           wasm-pack test --node crates/bunny-codec --locked
           wasm-pack test --node crates/bunny-mesh --locked --no-default-features
           wasm-pack test --node crates/bunny-codec --locked --no-default-features
+
+  msrv-bunny-num:
+    name: MSRV 1.88 / bunny-num
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust 1.88.0
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal --no-self-update
+          rustup run 1.88.0 rustc -Vv
+
+      - name: Check and test bunny-num on Rust 1.88.0
+        run: |
+          rustup run 1.88.0 cargo check -p bunny-num
+          rustup run 1.88.0 cargo check -p bunny-num --no-default-features
+          rustup run 1.88.0 cargo test -p bunny-num
+
+      - name: Verify packaged bunny-num crate on Rust 1.88.0
+        run: |
+          rustup run 1.88.0 cargo package -p bunny-num --no-verify --allow-dirty
+          work="$(mktemp -d)"
+          tar -xzf target/package/bunny-num-*.crate -C "$work"
+          pkg="$(find "$work" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          rustup run 1.88.0 cargo check --manifest-path "$pkg/Cargo.toml"
+          rustup run 1.88.0 cargo check --manifest-path "$pkg/Cargo.toml" --no-default-features
+          rustup run 1.88.0 cargo test --manifest-path "$pkg/Cargo.toml"

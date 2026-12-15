@@ -11,6 +11,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* `bunny-num`: finite IEEE 754 binary64 profile `bunny.binary64.finite/v1`
+  (`BINARY64_FINITE_PROFILE_ID`), implementing §4 of
+  `docs/design/0008-numerical-contract.md` with ratified amendments A1–A3.
+  Adds bounded lossless decimal literal parsing (`DecimalLiteral`, strict core
+  grammar, zero allocation, `MAX_LITERAL_BYTES = 2048`,
+  `MAX_SIGNIFICANT_DIGITS = 1024`, `MAX_EXPONENT_ABS = 100_000`), exact
+  rational classification (`Binary64Class`), finite binary64 representation
+  (`Binary64Finite` with bit equality keeping `-0.0 != +0.0`, total numeric
+  order `-0.0 < +0.0`, and `try_from_f64` / `to_f64` boundary methods), closed
+  v1 conversion policies (`ConversionPolicy::Exact`, `RoundNearestTiesEven`,
+  `ExactIntegralOtherwiseRound`), policy-independent outcomes
+  (`ConversionOutcome::Exact` / `Rounded`) and typed refusals
+  (`ConversionError`), integer-only conversion and Dragon4/exact canonical text
+  formatting (`format_canonical` / `CanonicalText`) satisfying Closure,
+  Round-trip, Uniqueness, and Idempotence, and the language-neutral JSON Lines
+  conformance corpus (`crates/bunny-num/corpus/binary64_finite_v1.jsonl`).
+  Lowers `bunny-num` MSRV to Rust `1.88` with a permanent MSRV CI gate, amends
+  `CODE_STANDARDS.md` Rule 2 and `docs/NUMERIC_CONSTITUTION.md`, expands
+  Bunny's numeric charter, and adds `docs/topics/finite-binary64/`
+  (F64-REQ-001 to -006, F64-TP-001 to -010). Closes flyingrobots/bunny#520.
+
 * `bunny-num`: `FixedAngle::tan()` returns a checked Q32.32 tangent within one raw unit.
   It returns `None` at a pole or when the mathematical result is out of range.
   Refs flyingrobots/bunny#244.
