@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-15
+
 ### Added
 
 * `bunny-num`: finite IEEE 754 binary64 profile `bunny.binary64.finite/v1`
@@ -590,185 +592,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   between the rays. Results outside the trace domain or Q32.32 are typed
   `ShapeFrameError` refusals. Closes flyingrobots/bunny#357.
 
-### Changed
-
-* Planning: Bunny now plans its work with Taskalisk, and GitHub Issues are the
-  only plan. `ROADMAP.md`, `docs/BEARING.md` and `docs/goalposts/` are removed.
-  Their live content now lives in GitHub issues: ROADMAP #529, milestones
-  #530 to #534, a `Workstream: Lumen kernels` container #535, and the
-  goalpost issues converted to workstreams or closed. `AGENTS.md` is new and holds the rules for
-  agents and contributors, including draft pull requests as the claim on a
-  task. `docs/PROCESS.md` and `CONTRIBUTING.md` describe the Taskalisk
-  workflow, and `.github/ISSUE_TEMPLATE/` holds the issue templates. The
-  compressed mesh byte profile that lived in the v0.4.0 GP3 goalpost note is
-  now `docs/topics/compressed-mesh/profile-v1.md`, and the code and tests that
-  cite it point there.
-* The lockfile takes `serde_json` 1.0.157 (was 1.0.150) to clear
-  RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659, which failed
-  `cargo deny check` in Code Dojo. No other package version moves; with
-  `preserve_order` on, `serde_json` now also links `foldhash` 0.2.0, which the
-  lockfile already held. No published crate's dependency requirements changed.
-  Closes flyingrobots/bunny#524.
-
-* `bunny-optics` docs (flyingrobots/bunny#299): the optics chapter now says the
-  facing guarantee `d . N < 0` is about the exact plane normal, not the frame's
-  rounded unit normal (a grazing witness has `d . n = +65 823 548` raw squared);
-  that `SurfaceHit::new` refuses a hit off the arrival side, not every hit the
-  kernel did not report; which functions of other crates the shading identity
-  inherits without a version; that the pinhole camera has no identity string;
-  and the rule for sample indices past 1 023. Three pinning tests
-  (`OPTICS-TP-270` to `-272`). No behaviour change.
-
-* Ray-tracing documentation: the contract now states that `TraceRay::box_entry`
-  accepts a box whose minimum is above its maximum (an x range of 6 to 5 raw
-  returns `Some(6)`); `compact_bvh`'s `NotATree` is documented as a count of
-  interior nodes and not a check that the nodes are a tree; the Numeric
-  Constitution's overflow audit lists the trace kernels' floor rounding and
-  saturation. Two tests pin the first two (`TRACE-TP-317`, `TRACE-TP-318`).
-  flyingrobots/bunny#295.
-
-* Tests: the four zero-allocation tests (`bunny-broadphase` `bvh_allocation_tests`
-  and `bvh_sah_allocation_tests`, `bunny-codec` `ply_allocation_tests` and
-  `ply_ascii_allocation_tests`) count allocations of the measuring thread only,
-  with `allocation-counter` in place of the process-wide `dhat` count, so the
-  test harness or another thread can no longer fail them by chance. Each keeps
-  its exact zero assertions. `thread_scoped_allocation_tests` proves a foreign
-  thread's allocations are ignored and the thread's own are counted. The
-  `dhat` dev-dependency is removed and `Cargo.lock` loses it and its
-  dependencies. Closes flyingrobots/bunny#439.
-
-* `bunny-perf`: the `--stats` profile takes its node, box and leaf counts from
-  `compact_closest_hit_counted` and `compact_any_hit_counted` instead of
-  replicating them in the harness; the replica stays for the per-stage triangle
-  counters, the child counts and the recorded calls the kernel replays need.
-  The printed tables are unchanged, and `--stats` now needs the `trace_counted`
-  group. No kernel changed.
-
-### Fixed
-
-* Docs: the optics chapter no longer repeats the `### Orthonormal Frame`
-  heading (flyingrobots/bunny#346), and the release-packaging chapter says
-  that packaging does not build documentation and names the gate step that
-  does, `code-dojo-rustdoc` (flyingrobots/bunny#155).
-
-* Broken intra-doc links in `bunny-query` (`ray/prepared.rs`) and
-  `bunny-broadphase` (`compact.rs`, `compact_hit.rs`) now resolve, so `cargo doc`
-  with warnings denied is clean (flyingrobots/bunny#467).
-* `bunny-query`: the sphere kernel's normal is corrected under the same
-  identity, `bunny-ray-sphere/1`, now public as `RAY_SPHERE_ID`.
-  **Breaking for the type:** `SphereHit::normal` returns a `FixedUnitVec3`, not
-  a `FixedVec3`; a caller that wants the vector calls `.into_inner()`. No crate,
-  bench or example in the workspace calls it. The value is the outward unit
-  normal at the exact (unrounded) root, normalized by Bunny's unit-vector rule
-  (the prescale to `[2^61, 2^62)` and `FixedUnitVec3::new` that triangle
-  surfaces use). Each component is within `1/2 + 2^-24` raw units of the exact
-  unit normal, for every admitted radius, and it is never zero. The rule it
-  replaces (the offset at the floored distance over the radius, floored) was
-  documented as "within a few raw units of 1.0", which held only for a radius
-  near 1.0 or larger: at a radius of 0.01 its length was `2^32 + 56` raw units
-  and at a radius of 1 raw unit it could be the zero vector. The normal's test
-  oracle no longer repeats the kernel's formula: it checks the bound against
-  the exact rational offset, a positive dot product with it and unit length,
-  and named tests now put a root exactly on `t_min`, on `t_max` and one raw unit
-  past each. The identity is kept because the contract merged on 2026-11-16
-  (flyingrobots/bunny#375), is in no release and has no caller. Distances and
-  facing are unchanged. Closes flyingrobots/bunny#422.
-
-* `xtask`: the `repo_respect` tests no longer read `GITHUB_BASE_REF` or
-  `CODE_DOJO_BASE_REF` through the code under test. The base ref is resolved
-  once at the entry points and passed down, so the tests pass on a stacked pull
-  request whose base branch is absent from their temporary repository.
-
-* `bunny-perf` builds with each feature group alone. Helpers shared by several
-  groups (`Seeds`, `PERF_SEED`, the `black_box` and `case` imports, `BATCH`) are
-  now gated on the groups that use them, so the `cargo xtask perf` per-group
-  fallback no longer reports a buildable group as new. The full gate runs the
-  new `code-dojo-perf-groups` check, which builds the harness once per group
-  alone and once with all groups. Closes flyingrobots/bunny#272.
-
-* `bunny-optics`: the rounding of the incidence cosine in
-  `bunny-specular-reflection/1` is now tested. The rule is the documented one:
-  the exact `-(u . n)`, in units of `2^-64`, rounded once to nearest raw unit
-  with ties to even. Before this, a kernel that floored the cosine passed
-  every case. Five constructed hits on planes with non-axis normals now pin it
-  at cosines below 0.38: one `2^-64` unit under a tie, on three ties and one
-  unit over a tie. An oracle that shares no code with the crate derives each
-  expected value. The kernel already followed the rule, so no output changes
-  and the contract id stays `bunny-specular-reflection/1`. Closes
-  flyingrobots/bunny#423.
-
-* `cargo xtask perf`: the regression gate no longer trips on one lucky round. A
-  case fails only when its floor p50 (the lowest across rounds, or the
-  second-lowest from five rounds) and its median p50 both slow past the
-  threshold, so one fast base round no longer fails an unrelated change (pull
-  request 252: best +20.2 % against medians 0.1 % apart) and one fast head
-  round no longer hides a real regression. The performance chapter describes
-  the rule. Closes flyingrobots/bunny#254.
-
-* Code Dojo's dependency check holds every crate a deterministic crate
-  depends on (normal and build edges, workspace and all features) to the
-  scanned set: another deterministic crate at its own directory, or a
-  crates.io crate on a reviewed allow list (`sha2` and its nine dependencies,
-  today's whole registry graph). Any other path crate, such as a new workspace
-  crate or `bunny-perf`, is `unscanned-dependency`, and any other crate, from
-  crates.io, git or another registry, `unlisted-dependency`; before, only 14
-  banned names were checked. Neither can be waived in a manifest. A
-  deterministic crate may no longer have a build script (`build-script`),
-  inside its directory or not (`build = "../../scripts/x.rs"` was accepted
-  and its file never scanned), nor a target path outside its directory
-  (`target-outside-crate`), and every workspace member must be a
-  deterministic, generator or tooling crate (`unclassified-crate`). Main
-  passes unchanged. Closes flyingrobots/bunny#349.
-
-* Code Dojo's `blanket-nursery` check parses the manifests as TOML
-  (`toml_edit`, already in the lockfile through `bunny-wesley`'s `toml`; the
-  lockfile gains only the edge from `xtask`), so `nursery.level = "deny"`, a
-  header with spaces around the dots, inline `clippy` and `lints` tables and
-  quoted keys are found; before, only one `nursery = ..` key per line was. It
-  reads every Rust file of a core crate and bans the group at every scope, on
-  a module, item or statement as well as the crate (`#[deny(clippy::nursery)]`
-  on a function was accepted before), and the `rustflags` of a Cargo
-  configuration in the repository. Nothing on main sets the group. Closes
-  flyingrobots/bunny#350.
-
-* Code Dojo's `float-boundary` bans the float types in core under every
-  spelling: `core::ffi::c_double` and `c_float` (also from `std::os::raw`,
-  `std::ffi` or `libc`), `f16` and `f128`, and every name a core crate binds
-  to a float with `type` or a renamed `use`, resolved across the core crates,
-  so a waiver on `pub type Scalar = f32;` no longer hides every use of
-  `Scalar`. On main this found 18 findings on uses of `Scalar` in the f32 DTO types
-  (`Vec2`, `Vec3`, `Sphere3`, `bunny_num::is_finite`) and their validation,
-  including a float comparison; they now carry waivers and no code changed.
-  Test code is decided by the module tree: a file is test code only when
-  every declaration reaching it is under `cfg(test)`, or when nothing reaches
-  it and it is under the crate's `tests/` directory. Before, any path with a
-  `tests` component was test code, so `src/tests/float.rs` compiled into the
-  library by `pub mod tests;` was not checked for floats, panics or
-  indexing. Closes flyingrobots/bunny#348.
-
-* Code Dojo closes five ways a review found to bring host access or unscanned
-  code into a deterministic crate. In a `macro_rules!` transcriber a
-  metavariable may no longer stand next to `::`, as a macro or method name,
-  or inside an attribute other than a `doc` value (`macro-metavariable`), so
-  `std::time::$t::now()`, `$m!($p)` and `#[path = $p]` fail the gate;
-  `$crate` and matchers are accepted. `include!`, `include_str!`,
-  `include_bytes!`, `env!` and `option_env!` are recognised under every path
-  rooted at `std`, `core` or `alloc`, the preludes included
-  (`std::prelude::v1::include`), and a `use` of a banned one is reported.
-  `std::backtrace`, `std::panic::Location`, `file!` and the backtrace-style
-  functions are `std-env`, `std::arch`, `core::arch` and the CPU
-  feature-detection macros a new `host-cpu` rule, `std::random` is `random`,
-  the rest of `std::os` but `std::os::raw` a new `host-platform` rule, and
-  `io::Error::last_os_error` is `std-process`. Every module and macro at the
-  roots of `std`, `core` and `alloc` in the 1.96.0 documentation is
-  classified, checked by a test against the documentation, and a path through
-  an unclassified one is a new `unclassified-std` finding. 47 seeded forms,
-  2 caught before (under other rules); nothing on main is affected. The
-  earlier entry's "`include!` is banned in every spelling" was not true of
-  the prelude spellings until now. Closes flyingrobots/bunny#347.
-
-### Added
-
 * `bunny-optics`: the point light, `bunny-point-light/1` (`POINT_LIGHT_ID`).
   `PointLight::new(position, intensity)` takes a position in the trace domain
   and a radiant intensity per channel; `PointLight::irradiance` gives
@@ -955,22 +778,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `trace/any_hit_compact_counted`) and a test that the counts equal the
   profile replica's on every benchmark ray. Closes flyingrobots/bunny#335.
 
-### Changed
-
-* The core crates follow Rule 10 of `CODE_STANDARDS.md`: `bunny-num`,
-  `bunny-linalg`, `bunny-geom`, `bunny-query`, `bunny-broadphase` and
-  `bunny-mesh` no longer deny `clippy::nursery` as a group, and instead deny
-  `missing_const_for_fn`, `redundant_pub_crate` and `use_self` by name, with
-  reasons, as `bunny-optics` does. No library had a finding under the whole
-  group, so no code changes. Code Dojo's new `blanket-nursery` check
-  (`docs/topics/lint-policy/`) fails the full and pre-commit gates on a blanket
-  `deny`, `warn` or `forbid` of the group in a core crate's `lib.rs`, its
-  manifest or the workspace's. `docs/RUST_CODE_STANDARDS.editors-edition.md`,
-  an older copy of the standards, is now a pointer to `CODE_STANDARDS.md`
-  (flyingrobots/bunny#284).
-
-### Added
-
 * Code Dojo regenerates `bunny-wesley`'s contract artifacts and compares them
   with the committed files, in the full gate and the pre-commit gate. A
   committed DTO or manifest that differs from what the generator writes now
@@ -982,87 +789,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   directory. `cargo run --locked -p xtask -- code-dojo-generated` runs the
   step alone, which takes 0.03 s once the generator is built. `xtask generate`
   now runs the generator with `--locked` (flyingrobots/bunny#286).
-
-### Fixed
-
-* Review follow-ups, no output changes (flyingrobots/bunny#351). A test pins
-  the compact searches' interior-visit bound at exactly `nodes.len()`
-  (TRACE-TP-421); loosening it by one passed every test before. The
-  `smooth_normal` bound now states the shared-normal case: the step returns
-  its input, which a `FixedUnitVec3` holds to within one raw unit of unit
-  length, so each component is less than 2 raw units from the exact unit
-  vector along it (the worst case, `(2^32 + 1, 92 681, 0)`, is 1.999 98,
-  OPTICS-TP-099), and `None` is said to follow the shift. `FixedAngle`'s final
-  rounding is shown to reach exact ties, six of which are pinned
-  (AT-TP-009); rounding ties away from zero passed every test before. The
-  ray-tracing chapter and the performance ledger say `compact_any_hit` was
-  measured 6 % to 7 % faster with the shared counting loop, cause not
-  established, where they called the uncounted cost unchanged, and drop the
-  citation of an x86-64 reading they did not record. The release-packaging
-  table says `packaged-tests` checks the tests. `smooth_normal`,
-  `compact_closest_hit_counted` and `parse_ascii_ply_with_limits` have
-  compiling examples, and the contract-generation chapter states which
-  generator outputs the regeneration check compares.
-
-* The BVH depth contract is stated and tested; no library code changes. The
-  six searches hold at most `d + 1` of their 64 stack entries on a tree of
-  depth `d` (the root at depth 0), so every tree of depth at most 63 is searched
-  completely, and a deeper one gives the complete answer or `StackOverflow`,
-  never another answer; "equals a test of every primitive" now says so.
-  `compact_bvh`'s `TooDeep` means more than 64 interior subtrees waiting at
-  once, not depth: every tree of depth at most 64 converts. `build_bvh_sah`
-  reaches its cap of 60 inside the trace domain (70 collinear points, a capped
-  leaf of 10), and its depth tests now compare with literals, so changing
-  `SAH_MAX_DEPTH` or the build stack fails them. `build_bvh` has no cap and
-  exceeds 63 inside the trace domain (94 collinear points build a tree 90 deep;
-  94 thin triangles, 70); its documentation now says so and recommends
-  `build_bvh_sah` for ray tracing (flyingrobots/bunny#293).
-
-* Code Dojo's dependency check lists the deterministic crates' graph over
-  normal and build edges, with the workspace's features and with
-  `--all-features`, so a banned crate behind an optional dependency that no
-  workspace crate enables, or one used as a build-dependency, now fails the
-  gate. A fixture-workspace test runs the check through `cargo tree`. Main
-  still passes: no deterministic crate has a build script or
-  build-dependencies. Closes flyingrobots/bunny#322.
-
-* The published `bunny-codec` package no longer contains a test that cannot
-  compile: `tests/ply_ascii_stanford_tests.rs` is excluded together with the
-  Stanford fixture it reads with `include_bytes!`. `bunny-contract` had the same
-  fault, with `tests/generated_version_tests.rs` reading the generated files at
-  the repository root, and is fixed the same way. `scripts/publish-crates.sh
-  packaged-tests`, now part of `verify` and so of the release workflow, packages
-  every crate, unpacks the archives side by side with the sibling crates patched
-  to the unpacked copies, and runs `cargo check --tests` over them; on the old
-  manifests it fails and names both tests. No library code changes
-  (flyingrobots/bunny#283).
-
-### Fixed
-
-* The ASCII PLY chapter states what the reader does at three points where it said
-  otherwise; no code changes. A face element before the vertex element, or before `x`, `y`
-  and `z` are all declared, is `MissingVertexElement` at its `element face` line (not the
-  `end_header` line). A face count that is not a run of digits (`+3`, `3.0`, `x`) is
-  `InvalidIndex`, and a run of digits other than 3 is `NonTriangularFace`; `03` is accepted
-  as 3. New tests pin these, the certain-overflow and certain-underflow shortcuts of the
-  decimal conversion (changing `CERTAIN_OVERFLOW_MAGNITUDE` from 11 to 12 passed every test
-  before) and the type check of skipped vertex properties (removing it passed every test
-  before) (flyingrobots/bunny#323).
-
-### Changed
-
-* `TraceRay::from_ray` now accepts a unit direction with a component of `2^32 + 1`
-  raw (`FixedUnitVec3::try_from_unit` allows the length to be one raw unit off, so
-  `(2^32 + 1, 0, 0)` is a unit vector), and so returns `None` only for an origin
-  outside the trace domain, as its documentation said. Before, it returned `None`
-  for that vector and its negation on every axis. This is additive: a `None` becomes
-  a `Some`; no `TraceRay` that was prepared before changes, and `TraceRay::new` keeps
-  its bound of 1.0. The width argument in `docs/topics/ray-tracing/README.md` was
-  redone for the larger component and holds with at least nine bits to spare. A test
-  also counts that `FixedUnitVec3::new` never produces a component above `2^32`
-  (flyingrobots/bunny#292).
-
-### Added
 
 * `bunny-codec`'s `parse_ascii_ply_with_limits(input, &AsciiPlyLimits)` refuses an ASCII
   PLY input whose declared vertex count, declared face count or line length (bytes
@@ -1238,7 +964,282 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Ok(x)` and that both keep every output of the 0.7.1 code, retained in the
   tests (flyingrobots/bunny#280).
 
+### Changed
+
+* Planning: Bunny now plans its work with Taskalisk, and GitHub Issues are the
+  only plan. `ROADMAP.md`, `docs/BEARING.md` and `docs/goalposts/` are removed.
+  Their live content now lives in GitHub issues: ROADMAP #529, milestones
+  #530 to #534, a `Workstream: Lumen kernels` container #535, and the
+  goalpost issues converted to workstreams or closed. `AGENTS.md` is new and holds the rules for
+  agents and contributors, including draft pull requests as the claim on a
+  task. `docs/PROCESS.md` and `CONTRIBUTING.md` describe the Taskalisk
+  workflow, and `.github/ISSUE_TEMPLATE/` holds the issue templates. The
+  compressed mesh byte profile that lived in the v0.4.0 GP3 goalpost note is
+  now `docs/topics/compressed-mesh/profile-v1.md`, and the code and tests that
+  cite it point there.
+* The lockfile takes `serde_json` 1.0.157 (was 1.0.150) to clear
+  RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659, which failed
+  `cargo deny check` in Code Dojo. No other package version moves; with
+  `preserve_order` on, `serde_json` now also links `foldhash` 0.2.0, which the
+  lockfile already held. No published crate's dependency requirements changed.
+  Closes flyingrobots/bunny#524.
+
+* `bunny-optics` docs (flyingrobots/bunny#299): the optics chapter now says the
+  facing guarantee `d . N < 0` is about the exact plane normal, not the frame's
+  rounded unit normal (a grazing witness has `d . n = +65 823 548` raw squared);
+  that `SurfaceHit::new` refuses a hit off the arrival side, not every hit the
+  kernel did not report; which functions of other crates the shading identity
+  inherits without a version; that the pinhole camera has no identity string;
+  and the rule for sample indices past 1 023. Three pinning tests
+  (`OPTICS-TP-270` to `-272`). No behaviour change.
+
+* Ray-tracing documentation: the contract now states that `TraceRay::box_entry`
+  accepts a box whose minimum is above its maximum (an x range of 6 to 5 raw
+  returns `Some(6)`); `compact_bvh`'s `NotATree` is documented as a count of
+  interior nodes and not a check that the nodes are a tree; the Numeric
+  Constitution's overflow audit lists the trace kernels' floor rounding and
+  saturation. Two tests pin the first two (`TRACE-TP-317`, `TRACE-TP-318`).
+  flyingrobots/bunny#295.
+
+* Tests: the four zero-allocation tests (`bunny-broadphase` `bvh_allocation_tests`
+  and `bvh_sah_allocation_tests`, `bunny-codec` `ply_allocation_tests` and
+  `ply_ascii_allocation_tests`) count allocations of the measuring thread only,
+  with `allocation-counter` in place of the process-wide `dhat` count, so the
+  test harness or another thread can no longer fail them by chance. Each keeps
+  its exact zero assertions. `thread_scoped_allocation_tests` proves a foreign
+  thread's allocations are ignored and the thread's own are counted. The
+  `dhat` dev-dependency is removed and `Cargo.lock` loses it and its
+  dependencies. Closes flyingrobots/bunny#439.
+
+* `bunny-perf`: the `--stats` profile takes its node, box and leaf counts from
+  `compact_closest_hit_counted` and `compact_any_hit_counted` instead of
+  replicating them in the harness; the replica stays for the per-stage triangle
+  counters, the child counts and the recorded calls the kernel replays need.
+  The printed tables are unchanged, and `--stats` now needs the `trace_counted`
+  group. No kernel changed.
+
+* The core crates follow Rule 10 of `CODE_STANDARDS.md`: `bunny-num`,
+  `bunny-linalg`, `bunny-geom`, `bunny-query`, `bunny-broadphase` and
+  `bunny-mesh` no longer deny `clippy::nursery` as a group, and instead deny
+  `missing_const_for_fn`, `redundant_pub_crate` and `use_self` by name, with
+  reasons, as `bunny-optics` does. No library had a finding under the whole
+  group, so no code changes. Code Dojo's new `blanket-nursery` check
+  (`docs/topics/lint-policy/`) fails the full and pre-commit gates on a blanket
+  `deny`, `warn` or `forbid` of the group in a core crate's `lib.rs`, its
+  manifest or the workspace's. `docs/RUST_CODE_STANDARDS.editors-edition.md`,
+  an older copy of the standards, is now a pointer to `CODE_STANDARDS.md`
+  (flyingrobots/bunny#284).
+
+* `TraceRay::from_ray` now accepts a unit direction with a component of `2^32 + 1`
+  raw (`FixedUnitVec3::try_from_unit` allows the length to be one raw unit off, so
+  `(2^32 + 1, 0, 0)` is a unit vector), and so returns `None` only for an origin
+  outside the trace domain, as its documentation said. Before, it returned `None`
+  for that vector and its negation on every axis. This is additive: a `None` becomes
+  a `Some`; no `TraceRay` that was prepared before changes, and `TraceRay::new` keeps
+  its bound of 1.0. The width argument in `docs/topics/ray-tracing/README.md` was
+  redone for the larger component and holds with at least nine bits to spare. A test
+  also counts that `FixedUnitVec3::new` never produces a component above `2^32`
+  (flyingrobots/bunny#292).
+
+* Code Dojo's `ambient-state` rule is split into the Echo rule IDs above,
+  and `nondeterministic-map` is renamed `unordered-container`; a waiver now
+  names one ban. No waiver in the repository used the old names.
+* `float-boundary` also rejects float paths such as `f32::NAN` or
+  `f64::from_bits` and floats inside macro bodies in core crates. Three
+  `f32::from_bits` calls in `bunny_num::fixed_q32_32::to_f32`, the
+  documented float egress, carry waivers; no code changed.
+
+* `bunny-optics` no longer denies the whole `clippy::nursery` group, which
+  `CODE_STANDARDS.md` Rule 10 bans; it denies three nursery lints by name
+  (`missing_const_for_fn`, `redundant_pub_crate`, `use_self`), each with its
+  reason, and every lint allowance in the crate now states its reason. Rule 9
+  of `CODE_STANDARDS.md` lists `bunny-optics` as a core crate, as `xtask`
+  already enforced (flyingrobots/bunny#280).
+
 ### Fixed
+
+* Docs: the optics chapter no longer repeats the `### Orthonormal Frame`
+  heading (flyingrobots/bunny#346), and the release-packaging chapter says
+  that packaging does not build documentation and names the gate step that
+  does, `code-dojo-rustdoc` (flyingrobots/bunny#155).
+
+* Broken intra-doc links in `bunny-query` (`ray/prepared.rs`) and
+  `bunny-broadphase` (`compact.rs`, `compact_hit.rs`) now resolve, so `cargo doc`
+  with warnings denied is clean (flyingrobots/bunny#467).
+* `bunny-query`: the sphere kernel's normal is corrected under the same
+  identity, `bunny-ray-sphere/1`, now public as `RAY_SPHERE_ID`.
+  **Breaking for the type:** `SphereHit::normal` returns a `FixedUnitVec3`, not
+  a `FixedVec3`; a caller that wants the vector calls `.into_inner()`. No crate,
+  bench or example in the workspace calls it. The value is the outward unit
+  normal at the exact (unrounded) root, normalized by Bunny's unit-vector rule
+  (the prescale to `[2^61, 2^62)` and `FixedUnitVec3::new` that triangle
+  surfaces use). Each component is within `1/2 + 2^-24` raw units of the exact
+  unit normal, for every admitted radius, and it is never zero. The rule it
+  replaces (the offset at the floored distance over the radius, floored) was
+  documented as "within a few raw units of 1.0", which held only for a radius
+  near 1.0 or larger: at a radius of 0.01 its length was `2^32 + 56` raw units
+  and at a radius of 1 raw unit it could be the zero vector. The normal's test
+  oracle no longer repeats the kernel's formula: it checks the bound against
+  the exact rational offset, a positive dot product with it and unit length,
+  and named tests now put a root exactly on `t_min`, on `t_max` and one raw unit
+  past each. The identity is kept because the contract merged on 2026-11-16
+  (flyingrobots/bunny#375), is in no release and has no caller. Distances and
+  facing are unchanged. Closes flyingrobots/bunny#422.
+
+* `xtask`: the `repo_respect` tests no longer read `GITHUB_BASE_REF` or
+  `CODE_DOJO_BASE_REF` through the code under test. The base ref is resolved
+  once at the entry points and passed down, so the tests pass on a stacked pull
+  request whose base branch is absent from their temporary repository.
+
+* `bunny-perf` builds with each feature group alone. Helpers shared by several
+  groups (`Seeds`, `PERF_SEED`, the `black_box` and `case` imports, `BATCH`) are
+  now gated on the groups that use them, so the `cargo xtask perf` per-group
+  fallback no longer reports a buildable group as new. The full gate runs the
+  new `code-dojo-perf-groups` check, which builds the harness once per group
+  alone and once with all groups. Closes flyingrobots/bunny#272.
+
+* `bunny-optics`: the rounding of the incidence cosine in
+  `bunny-specular-reflection/1` is now tested. The rule is the documented one:
+  the exact `-(u . n)`, in units of `2^-64`, rounded once to nearest raw unit
+  with ties to even. Before this, a kernel that floored the cosine passed
+  every case. Five constructed hits on planes with non-axis normals now pin it
+  at cosines below 0.38: one `2^-64` unit under a tie, on three ties and one
+  unit over a tie. An oracle that shares no code with the crate derives each
+  expected value. The kernel already followed the rule, so no output changes
+  and the contract id stays `bunny-specular-reflection/1`. Closes
+  flyingrobots/bunny#423.
+
+* `cargo xtask perf`: the regression gate no longer trips on one lucky round. A
+  case fails only when its floor p50 (the lowest across rounds, or the
+  second-lowest from five rounds) and its median p50 both slow past the
+  threshold, so one fast base round no longer fails an unrelated change (pull
+  request 252: best +20.2 % against medians 0.1 % apart) and one fast head
+  round no longer hides a real regression. The performance chapter describes
+  the rule. Closes flyingrobots/bunny#254.
+
+* Code Dojo's dependency check holds every crate a deterministic crate
+  depends on (normal and build edges, workspace and all features) to the
+  scanned set: another deterministic crate at its own directory, or a
+  crates.io crate on a reviewed allow list (`sha2` and its nine dependencies,
+  today's whole registry graph). Any other path crate, such as a new workspace
+  crate or `bunny-perf`, is `unscanned-dependency`, and any other crate, from
+  crates.io, git or another registry, `unlisted-dependency`; before, only 14
+  banned names were checked. Neither can be waived in a manifest. A
+  deterministic crate may no longer have a build script (`build-script`),
+  inside its directory or not (`build = "../../scripts/x.rs"` was accepted
+  and its file never scanned), nor a target path outside its directory
+  (`target-outside-crate`), and every workspace member must be a
+  deterministic, generator or tooling crate (`unclassified-crate`). Main
+  passes unchanged. Closes flyingrobots/bunny#349.
+
+* Code Dojo's `blanket-nursery` check parses the manifests as TOML
+  (`toml_edit`, already in the lockfile through `bunny-wesley`'s `toml`; the
+  lockfile gains only the edge from `xtask`), so `nursery.level = "deny"`, a
+  header with spaces around the dots, inline `clippy` and `lints` tables and
+  quoted keys are found; before, only one `nursery = ..` key per line was. It
+  reads every Rust file of a core crate and bans the group at every scope, on
+  a module, item or statement as well as the crate (`#[deny(clippy::nursery)]`
+  on a function was accepted before), and the `rustflags` of a Cargo
+  configuration in the repository. Nothing on main sets the group. Closes
+  flyingrobots/bunny#350.
+
+* Code Dojo's `float-boundary` bans the float types in core under every
+  spelling: `core::ffi::c_double` and `c_float` (also from `std::os::raw`,
+  `std::ffi` or `libc`), `f16` and `f128`, and every name a core crate binds
+  to a float with `type` or a renamed `use`, resolved across the core crates,
+  so a waiver on `pub type Scalar = f32;` no longer hides every use of
+  `Scalar`. On main this found 18 findings on uses of `Scalar` in the f32 DTO types
+  (`Vec2`, `Vec3`, `Sphere3`, `bunny_num::is_finite`) and their validation,
+  including a float comparison; they now carry waivers and no code changed.
+  Test code is decided by the module tree: a file is test code only when
+  every declaration reaching it is under `cfg(test)`, or when nothing reaches
+  it and it is under the crate's `tests/` directory. Before, any path with a
+  `tests` component was test code, so `src/tests/float.rs` compiled into the
+  library by `pub mod tests;` was not checked for floats, panics or
+  indexing. Closes flyingrobots/bunny#348.
+
+* Code Dojo closes five ways a review found to bring host access or unscanned
+  code into a deterministic crate. In a `macro_rules!` transcriber a
+  metavariable may no longer stand next to `::`, as a macro or method name,
+  or inside an attribute other than a `doc` value (`macro-metavariable`), so
+  `std::time::$t::now()`, `$m!($p)` and `#[path = $p]` fail the gate;
+  `$crate` and matchers are accepted. `include!`, `include_str!`,
+  `include_bytes!`, `env!` and `option_env!` are recognised under every path
+  rooted at `std`, `core` or `alloc`, the preludes included
+  (`std::prelude::v1::include`), and a `use` of a banned one is reported.
+  `std::backtrace`, `std::panic::Location`, `file!` and the backtrace-style
+  functions are `std-env`, `std::arch`, `core::arch` and the CPU
+  feature-detection macros a new `host-cpu` rule, `std::random` is `random`,
+  the rest of `std::os` but `std::os::raw` a new `host-platform` rule, and
+  `io::Error::last_os_error` is `std-process`. Every module and macro at the
+  roots of `std`, `core` and `alloc` in the 1.96.0 documentation is
+  classified, checked by a test against the documentation, and a path through
+  an unclassified one is a new `unclassified-std` finding. 47 seeded forms,
+  2 caught before (under other rules); nothing on main is affected. The
+  earlier entry's "`include!` is banned in every spelling" was not true of
+  the prelude spellings until now. Closes flyingrobots/bunny#347.
+
+* Review follow-ups, no output changes (flyingrobots/bunny#351). A test pins
+  the compact searches' interior-visit bound at exactly `nodes.len()`
+  (TRACE-TP-421); loosening it by one passed every test before. The
+  `smooth_normal` bound now states the shared-normal case: the step returns
+  its input, which a `FixedUnitVec3` holds to within one raw unit of unit
+  length, so each component is less than 2 raw units from the exact unit
+  vector along it (the worst case, `(2^32 + 1, 92 681, 0)`, is 1.999 98,
+  OPTICS-TP-099), and `None` is said to follow the shift. `FixedAngle`'s final
+  rounding is shown to reach exact ties, six of which are pinned
+  (AT-TP-009); rounding ties away from zero passed every test before. The
+  ray-tracing chapter and the performance ledger say `compact_any_hit` was
+  measured 6 % to 7 % faster with the shared counting loop, cause not
+  established, where they called the uncounted cost unchanged, and drop the
+  citation of an x86-64 reading they did not record. The release-packaging
+  table says `packaged-tests` checks the tests. `smooth_normal`,
+  `compact_closest_hit_counted` and `parse_ascii_ply_with_limits` have
+  compiling examples, and the contract-generation chapter states which
+  generator outputs the regeneration check compares.
+
+* The BVH depth contract is stated and tested; no library code changes. The
+  six searches hold at most `d + 1` of their 64 stack entries on a tree of
+  depth `d` (the root at depth 0), so every tree of depth at most 63 is searched
+  completely, and a deeper one gives the complete answer or `StackOverflow`,
+  never another answer; "equals a test of every primitive" now says so.
+  `compact_bvh`'s `TooDeep` means more than 64 interior subtrees waiting at
+  once, not depth: every tree of depth at most 64 converts. `build_bvh_sah`
+  reaches its cap of 60 inside the trace domain (70 collinear points, a capped
+  leaf of 10), and its depth tests now compare with literals, so changing
+  `SAH_MAX_DEPTH` or the build stack fails them. `build_bvh` has no cap and
+  exceeds 63 inside the trace domain (94 collinear points build a tree 90 deep;
+  94 thin triangles, 70); its documentation now says so and recommends
+  `build_bvh_sah` for ray tracing (flyingrobots/bunny#293).
+
+* Code Dojo's dependency check lists the deterministic crates' graph over
+  normal and build edges, with the workspace's features and with
+  `--all-features`, so a banned crate behind an optional dependency that no
+  workspace crate enables, or one used as a build-dependency, now fails the
+  gate. A fixture-workspace test runs the check through `cargo tree`. Main
+  still passes: no deterministic crate has a build script or
+  build-dependencies. Closes flyingrobots/bunny#322.
+
+* The published `bunny-codec` package no longer contains a test that cannot
+  compile: `tests/ply_ascii_stanford_tests.rs` is excluded together with the
+  Stanford fixture it reads with `include_bytes!`. `bunny-contract` had the same
+  fault, with `tests/generated_version_tests.rs` reading the generated files at
+  the repository root, and is fixed the same way. `scripts/publish-crates.sh
+  packaged-tests`, now part of `verify` and so of the release workflow, packages
+  every crate, unpacks the archives side by side with the sibling crates patched
+  to the unpacked copies, and runs `cargo check --tests` over them; on the old
+  manifests it fails and names both tests. No library code changes
+  (flyingrobots/bunny#283).
+
+* The ASCII PLY chapter states what the reader does at three points where it said
+  otherwise; no code changes. A face element before the vertex element, or before `x`, `y`
+  and `z` are all declared, is `MissingVertexElement` at its `element face` line (not the
+  `end_header` line). A face count that is not a run of digits (`+3`, `3.0`, `x`) is
+  `InvalidIndex`, and a run of digits other than 3 is `NonTriangularFace`; `03` is accepted
+  as 3. New tests pin these, the certain-overflow and certain-underflow shortcuts of the
+  decimal conversion (changing `CERTAIN_OVERFLOW_MAGNITUDE` from 11 to 12 passed every test
+  before) and the type check of skipped vertex properties (removing it passed every test
+  before) (flyingrobots/bunny#323).
 
 * Code Dojo enforces what `CODE_STANDARDS.md` Rule 4 says beyond Echo's
   rule list: the `Path` methods that read the filesystem (`exists`,
@@ -1318,23 +1319,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exhaustive matches, and `InvalidNodeIndex` is what the compact searches
   already return for a cycle; it does not tell a cycle from an out-of-range
   index (flyingrobots/bunny#269).
-
-### Changed
-
-* Code Dojo's `ambient-state` rule is split into the Echo rule IDs above,
-  and `nondeterministic-map` is renamed `unordered-container`; a waiver now
-  names one ban. No waiver in the repository used the old names.
-* `float-boundary` also rejects float paths such as `f32::NAN` or
-  `f64::from_bits` and floats inside macro bodies in core crates. Three
-  `f32::from_bits` calls in `bunny_num::fixed_q32_32::to_f32`, the
-  documented float egress, carry waivers; no code changed.
-
-* `bunny-optics` no longer denies the whole `clippy::nursery` group, which
-  `CODE_STANDARDS.md` Rule 10 bans; it denies three nursery lints by name
-  (`missing_const_for_fn`, `redundant_pub_crate`, `use_self`), each with its
-  reason, and every lint allowance in the crate now states its reason. Rule 9
-  of `CODE_STANDARDS.md` lists `bunny-optics` as a core crate, as `xtask`
-  already enforced (flyingrobots/bunny#280).
 
 ## [0.7.1] - 2026-11-14
 

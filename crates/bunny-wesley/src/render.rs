@@ -350,7 +350,15 @@ type Second {
 
     #[test]
     fn wesley_core_version_witness_matches_the_resolved_lockfile_version() {
-        let lock = include_str!("../../../Cargo.lock");
+        let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let package_lock = manifest_dir.join("Cargo.lock");
+        let lock_path = if package_lock.exists() {
+            package_lock
+        } else {
+            manifest_dir.join("../../Cargo.lock")
+        };
+        let lock = std::fs::read_to_string(&lock_path)
+            .unwrap_or_else(|err| panic!("failed to read {}: {err}", lock_path.display()));
         let resolved = lock
             .split("[[package]]")
             .find(|package| package.lines().any(|line| line == "name = \"wesley-core\""))

@@ -13,16 +13,17 @@ exclude = [
   "tests/fixtures/stanford-bunny-ascii/",
   "tests/ply_ascii_stanford_tests.rs",
   "tests/ply_ascii_stanford_topology_tests.rs",
+  "tests/ply_ascii_uv_tests.rs",
 ]
 repository.workspace = true
 rust-version.workspace = true
 version.workspace = true
 
 [dependencies]
-bunny-geom = { path = "../bunny-geom", version = "0.7.1" }
-bunny-linalg = { path = "../bunny-linalg", version = "0.7.1" }
-bunny-mesh = { path = "../bunny-mesh", version = "0.7.1", default-features = false }
-bunny-num = { path = "../bunny-num", version = "0.7.1" }
+bunny-geom = { path = "../bunny-geom", version = "0.8.0" }
+bunny-linalg = { path = "../bunny-linalg", version = "0.8.0" }
+bunny-mesh = { path = "../bunny-mesh", version = "0.8.0", default-features = false }
+bunny-num = { path = "../bunny-num", version = "0.8.0" }
 
 [features]
 default = ["mesh-hash"]
