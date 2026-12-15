@@ -40,22 +40,28 @@ produce the same observable output on every supported target.
 
 ## Latest Release
 
-`v0.7.1` is the first 0.7 release on crates.io and an early cut of the 0.7 line,
-made so downstream repositories can use the new view, projection, ray-tracing
-and clipping APIs now. (`v0.7.0` was tagged but never published to crates.io;
-`0.7.1` includes it.) Over `0.6.0` it adds ray-tracing kernels, closest-hit and
-any-hit BVH traversal with a compact node layout and a binned SAH builder
-(`build_bvh_sah`), the new `bunny-optics` crate (pinhole camera, sample hash and
-pixel sampler, pixel-value math with tone curves and quantization, and the
-`bunny-diffuse-shading/1` model), `FixedAngle` with deterministic `sin_cos`,
-projection and look-at matrices, viewport mapping, and plane, segment and
-polygon clipping. It also carries a behaviour change: `ray_intersects_aabb` (and
-so `bunny_broadphase::intersect_ray`) no longer reports a miss when a slab
-distance overflows; every previously reported hit is bit-identical. The rest of
-the 0.7 milestone (quaternions, interpolation and curves, robust predicates,
-shapes, topology, mass properties) ships in later `0.7.x` releases.
+`v0.8.0` is the latest release on crates.io, building on `v0.7.1`. In
+`bunny-num`, it introduces the finite IEEE 754 binary64 profile
+`bunny.binary64.finite/v1` (bounded lossless decimal literal parsing, exact
+classification, canonical formatting, and a language-neutral conformance
+corpus) while lowering `bunny-num`'s MSRV to Rust `1.88`, alongside
+`FixedAngle::tan()`, `bunny-lerp/1` (`inverse_lerp`, `remap`, `checked_clamp`),
+and `bunny-ease/1` (back, circ, and bounce eases). Across the geometry,
+linear-algebra, spatial, mesh, codec, and optics crates, it adds
+`bunny-planar/1` 2D primitives, ray queries, and point-in-polygon
+classification; exact geometric predicates (`bunny-predicates/1`),
+separating-axis tests (`bunny-sat/1`), 3D shapes, frustum and plane
+classification, and transform-aware bounds; unit quaternions
+(`bunny-quaternion/1`), TRS transforms, unprojection, and Catmull-Rom splines
+with conservative bounds; `#![no_std]` support for `bunny-linalg`,
+`bunny-geom`, and `bunny-query`; uniform-grid broadphase and BVH refit; mesh
+topology validation (`bunny-mesh-topology/1`); binary STL import and the Bunny
+compressed mesh encoder; and an orthographic camera and directional-light
+helpers. It also includes runnable examples, Code Dojo gate hardening, and
+release-packaging fixes (`packaged-tests` archive exclusions and lockfile
+lookup for `bunny-codec` and `bunny-wesley`).
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes and the [GitHub issues and milestones](https://github.com/flyingrobots/bunny/issues) for the remaining release train. Bunny plans its work with Taskalisk, as [the process page](docs/PROCESS.md#planning-with-taskalisk) explains.
+See [CHANGELOG.md](CHANGELOG.md) for release notes and the [GitHub issues and milestones](https://github.com/flyingrobots/bunny/issues) for upcoming work. Bunny plans its work with Taskalisk, as [the process page](docs/PROCESS.md#planning-with-taskalisk) explains.
 
 ## What Bunny Provides
 
