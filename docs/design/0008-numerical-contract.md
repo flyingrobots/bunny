@@ -304,7 +304,7 @@ The first deliverable is one profile of a family, and the rest of the family is 
 | `bunny.q32_32.checked/v1` | Signed Q32.32 | Yes: checked add, sub, neg, mul, div | In `bunny-num` without an identifier; named by Ambyte | A Bunny-owned identifier, executable equivalence verification of `sqrt_u128` delegation against v0.6.0 (amendment A4), and vectors; no behaviour change |
 | `bunny.binary64.ieee/v1` (reserved candidate, not ratified) | All of IEEE 754 binary64 | Yes | Nowhere | Deferred without commitment (D14); requires a decision on whether Bunny computes in float at all |
 
-_Table 9. Candidate profiles under the ratified `bunny.` namespace (D4, D14). Only the first row is implemented now; the fourth is mostly a naming and conformance exercise (subject to amendment A4); the last is reserved and deferred without commitment._
+_Table 9. Candidate profiles under the ratified `bunny.` namespace (D4, D14). The first row is not yet implemented and is assigned to flyingrobots/bunny#520; the fourth describes existing Q32.32 behaviour without a Bunny profile identifier (mostly a naming and conformance exercise, subject to amendment A4); the last is reserved and deferred without commitment._
 
 Three points about the family are settled by ratification, because the first deliverable sets precedents for them.
 
