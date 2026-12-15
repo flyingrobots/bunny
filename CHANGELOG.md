@@ -592,7 +592,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   between the rays. Results outside the trace domain or Q32.32 are typed
   `ShapeFrameError` refusals. Closes flyingrobots/bunny#357.
 
-
 * `bunny-optics`: the point light, `bunny-point-light/1` (`POINT_LIGHT_ID`).
   `PointLight::new(position, intensity)` takes a position in the trace domain
   and a radiant intensity per channel; `PointLight::irradiance` gives
@@ -779,7 +778,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `trace/any_hit_compact_counted`) and a test that the counts equal the
   profile replica's on every benchmark ray. Closes flyingrobots/bunny#335.
 
-
 * Code Dojo regenerates `bunny-wesley`'s contract artifacts and compares them
   with the committed files, in the full gate and the pre-commit gate. A
   committed DTO or manifest that differs from what the generator writes now
@@ -791,7 +789,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   directory. `cargo run --locked -p xtask -- code-dojo-generated` runs the
   step alone, which takes 0.03 s once the generator is built. `xtask generate`
   now runs the generator with `--locked` (flyingrobots/bunny#286).
-
 
 * `bunny-codec`'s `parse_ascii_ply_with_limits(input, &AsciiPlyLimits)` refuses an ASCII
   PLY input whose declared vertex count, declared face count or line length (bytes
@@ -967,7 +964,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Ok(x)` and that both keep every output of the 0.7.1 code, retained in the
   tests (flyingrobots/bunny#280).
 
-
 ### Changed
 
 * Planning: Bunny now plans its work with Taskalisk, and GitHub Issues are the
@@ -1022,7 +1018,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The printed tables are unchanged, and `--stats` now needs the `trace_counted`
   group. No kernel changed.
 
-
 * The core crates follow Rule 10 of `CODE_STANDARDS.md`: `bunny-num`,
   `bunny-linalg`, `bunny-geom`, `bunny-query`, `bunny-broadphase` and
   `bunny-mesh` no longer deny `clippy::nursery` as a group, and instead deny
@@ -1035,7 +1030,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an older copy of the standards, is now a pointer to `CODE_STANDARDS.md`
   (flyingrobots/bunny#284).
 
-
 * `TraceRay::from_ray` now accepts a unit direction with a component of `2^32 + 1`
   raw (`FixedUnitVec3::try_from_unit` allows the length to be one raw unit off, so
   `(2^32 + 1, 0, 0)` is a unit vector), and so returns `None` only for an origin
@@ -1046,7 +1040,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   redone for the larger component and holds with at least nine bits to spare. A test
   also counts that `FixedUnitVec3::new` never produces a component above `2^32`
   (flyingrobots/bunny#292).
-
 
 * Code Dojo's `ambient-state` rule is split into the Echo rule IDs above,
   and `nondeterministic-map` is renamed `unordered-container`; a waiver now
@@ -1062,7 +1055,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reason, and every lint allowance in the crate now states its reason. Rule 9
   of `CODE_STANDARDS.md` lists `bunny-optics` as a core crate, as `xtask`
   already enforced (flyingrobots/bunny#280).
-
 
 ### Fixed
 
@@ -1187,7 +1179,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   earlier entry's "`include!` is banned in every spelling" was not true of
   the prelude spellings until now. Closes flyingrobots/bunny#347.
 
-
 * Review follow-ups, no output changes (flyingrobots/bunny#351). A test pins
   the compact searches' interior-visit bound at exactly `nodes.len()`
   (TRACE-TP-421); loosening it by one passed every test before. The
@@ -1240,7 +1231,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   manifests it fails and names both tests. No library code changes
   (flyingrobots/bunny#283).
 
-
 * The ASCII PLY chapter states what the reader does at three points where it said
   otherwise; no code changes. A face element before the vertex element, or before `x`, `y`
   and `z` are all declared, is `MissingVertexElement` at its `element face` line (not the
@@ -1250,7 +1240,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   decimal conversion (changing `CERTAIN_OVERFLOW_MAGNITUDE` from 11 to 12 passed every test
   before) and the type check of skipped vertex properties (removing it passed every test
   before) (flyingrobots/bunny#323).
-
 
 * Code Dojo enforces what `CODE_STANDARDS.md` Rule 4 says beyond Echo's
   rule list: the `Path` methods that read the filesystem (`exists`,
@@ -1330,7 +1319,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exhaustive matches, and `InvalidNodeIndex` is what the compact searches
   already return for a cycle; it does not tell a cycle from an out-of-range
   index (flyingrobots/bunny#269).
-
 
 ## [0.7.1] - 2026-11-14
 
