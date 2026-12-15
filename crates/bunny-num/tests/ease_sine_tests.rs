@@ -1,12 +1,12 @@
 //! Contract tests for the `bunny-ease/1` sine eases (`docs/topics/ease/test-plan.md`).
 //!
-//! Oracle: `oracle_sin` below is the exact sine of `pi r / 2^33` (that is, `sin(t pi/2)` for
+//! The shared oracle approximates `sin(pi r / 2^33)` (that is, `sin(t pi/2)` for
 //! `t = r / 2^32`) in unsigned fixed point with 124 fractional bits, from `pi` by Machin's
 //! formula and the Taylor series of `sin`. Every exact ease follows from it:
 //! `1 - cos(t pi/2) = 1 - sin((1 - t) pi/2)`, `sin(t pi/2)`, and
 //! `(1 - cos(t pi)) / 2 = sin(t pi/2)^2`. It shares no table, constant or helper with the
 //! kernel, which reads `FixedAngle::sin_cos` (a compile-time table and cubic Hermite
-//! interpolation). Each oracle value is within about `2^-90` raw units of the real number.
+//! interpolation). Each oracle value is within `2^-58` raw units of the real number.
 //! The two digests and the golden raw values come from a separate Python model (a port of
 //! `sin_cos` and `decimal` sine at 40 digits, posted on the pull request), which also measured
 //! the same worst cases. `U = 2^32` is one unit (`1.0`), `H = 2^31`.
@@ -15,8 +15,11 @@
 // conversion, and every oracle quotient fits its target.
 #![allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap, clippy::cast_sign_loss)]
 
+mod sine_oracle;
+
 use bunny_num::ease::{sine_in, sine_in_out, sine_out};
 use bunny_num::{FixedAngle, FixedQ32_32, EASE_CONTRACT_ID};
+use sine_oracle::{fx_mul, machin_pi, oracle_sin, ONE};
 use wasm_bindgen_test::wasm_bindgen_test;
 
 const U: i64 = 1 << 32;
@@ -39,52 +42,6 @@ enum Kind {
 }
 
 const KINDS: [Kind; 3] = [Kind::In, Kind::Out, Kind::InOut];
-
-// ---- Oracle: unsigned fixed point with 124 fractional bits -------------------------------
-
-const FRAC: u32 = 124;
-const ONE: u128 = 1 << FRAC;
-const LOW: u128 = (1 << 64) - 1;
-
-/// `floor(a b / 2^124)` for `a, b < 2^126`.
-fn fx_mul(a: u128, b: u128) -> u128 {
-    let (a1, a0, b1, b0) = (a >> 64, a & LOW, b >> 64, b & LOW);
-    let low = a0 * b0;
-    let middle = a1 * b0 + a0 * b1 + (low >> 64);
-    ((a1 * b1) << (128 - FRAC)) + (middle >> (FRAC - 64))
-}
-
-/// `pi` by Machin's formula, `16 atan(1/5) - 4 atan(1/239)`, each by its series in `1/m`.
-fn machin_pi() -> u128 {
-    let atan_inverse = |m: u128| {
-        let (mut power, mut sum, mut k) = (ONE / m, 0_i128, 0_u128);
-        while power != 0 {
-            let term = (power / (2 * k + 1)) as i128;
-            sum += if k % 2 == 0 { term } else { -term };
-            power /= m * m;
-            k += 1;
-        }
-        sum as u128
-    };
-    16 * atan_inverse(5) - 4 * atan_inverse(239)
-}
-
-/// `sin(pi r / 2^33)` for `r` in `[0, 2^32]`, by the Taylor series at `x <= pi / 2`.
-fn oracle_sin(pi: u128, r: i64) -> u128 {
-    let x = (pi >> 33) * r as u128;
-    let x2 = fx_mul(x, x);
-    let (mut term, mut positive, mut negative, mut n) = (x, 0_u128, 0_u128, 1_u128);
-    while term != 0 {
-        if n % 4 == 1 {
-            positive += term;
-        } else {
-            negative += term;
-        }
-        term = fx_mul(term, x2) / ((n + 1) * (n + 2));
-        n += 2;
-    }
-    positive - negative
-}
 
 /// The exact ease from `s = sin(t pi/2)` and `c = cos(t pi/2)`, both with 124 fractional
 /// bits, in units of `2^-92` raw (so `1.0` is `2^124`).

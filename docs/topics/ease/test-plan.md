@@ -127,13 +127,12 @@ printed the three pinned FNV-1a digests (grid, seeded and overshoot pairs) and t
 values. It also measured each circ result against a 50-digit `decimal` square root, giving the
 maxima recorded in the [chapter](README.md#circ).
 
-The sine eases have their own oracle in `crates/bunny-num/tests/ease_sine_tests.rs`:
-`oracle_sin` is the exact `sin(pi r / 2^33)` in unsigned fixed point with 124 fractional bits,
-from `pi` by Machin's formula and the Taylor series of `sin`, and gives every exact sine ease
-(`1 - sin((1 - t) pi/2)`, `sin(t pi/2)`, `sin(t pi/2)^2`) to about `2^-90` raw units. It shares
-nothing with `sin_cos`'s table and interpolation, and it is written there rather than taken
-from `tests/angle_oracle`, which has no sine. A separate Python model, posted on the pull
-request, ports `sin_cos` and evaluates `decimal` sine series at 40 digits: it printed the two
+The sine eases and the angle sweep share `crates/bunny-num/tests/sine_oracle/mod.rs`.
+`oracle_sin` approximates `sin(pi r / 2^33)` in unsigned fixed point with 124 fractional bits,
+from `pi` by Machin's formula and the Taylor series of `sin`, and approximates each sine ease
+(`1 - sin((1 - t) pi/2)`, `sin(t pi/2)`, `sin(t pi/2)^2`) within `2^-58` raw units. It shares
+nothing with `sin_cos`'s table and interpolation, and uses integer arithmetic throughout. A separate
+Python model, posted on the pull request, ports `sin_cos` and evaluates `decimal` sine series at 40 digits: it printed the two
 pinned digests and the golden raw values, and measured the same worst cases as EASE-TP-042.
 
 ## Test Cases

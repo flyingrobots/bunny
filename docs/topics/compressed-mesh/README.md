@@ -5,7 +5,7 @@ compressed mesh profile v1 in `bunny-codec`: `encode_compressed_mesh`,
 `encode_compressed_mesh_into` and `encoded_compressed_mesh_len`, with the error
 type `CompressedMeshEncodeError`. The profile is the one
 `decode_compressed_mesh` reads, documented in
-[`docs/goalposts/v0.4.0-gp3.md`](../../goalposts/v0.4.0-gp3.md#canonical-byte-profile);
+[`profile-v1.md`](profile-v1.md#canonical-byte-profile);
 neither the profile nor the decoder changes here.
 
 ## Status

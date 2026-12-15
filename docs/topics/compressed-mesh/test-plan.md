@@ -5,7 +5,7 @@ mesh profile v1 in `bunny-codec`: `encode_compressed_mesh`,
 `encode_compressed_mesh_into` and `encoded_compressed_mesh_len`. The decoder,
 `decode_compressed_mesh`, and its profile are unchanged; their evidence is in
 `crates/bunny-codec/tests/compressed_tests.rs` and
-`docs/goalposts/v0.4.0-gp3.md`.
+`docs/topics/compressed-mesh/profile-v1.md`.
 
 The current topic chapter is [`README.md`](README.md). This test plan is a
 living verification design: it records requirements, executable evidence and

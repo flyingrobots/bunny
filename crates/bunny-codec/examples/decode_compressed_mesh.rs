@@ -3,7 +3,7 @@
 //! Run with `cargo run -p bunny-codec --example decode_compressed_mesh`.
 //!
 //! `bunny-codec` has no encoder, so the example writes the smallest useful input itself: a
-//! tetrahedron in the compressed mesh profile v1 (`docs/goalposts/v0.4.0-gp3.md`). The
+//! tetrahedron in the compressed mesh profile v1 (`docs/topics/compressed-mesh/profile-v1.md`). The
 //! decoder borrows the byte sections and validates every index once; the accessors then read
 //! one record at a time and still return a `Result`, because an index can be out of range.
 

@@ -1,0 +1,5 @@
+{
+  // The issue templates are verbatim copies of the canonical Taskalisk templates.
+  // Change them upstream rather than here, so they are not linted.
+  "ignores": [".github/ISSUE_TEMPLATE/**"]
+}

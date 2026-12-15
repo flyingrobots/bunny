@@ -17,7 +17,7 @@ const MAX_TRIANGLES: usize = 1_000_000;
 
 /// Decodes a canonical Bunny compressed mesh byte stream.
 ///
-/// The accepted profile is documented in `docs/goalposts/v0.4.0-gp3.md`.
+/// The accepted profile is documented in `docs/topics/compressed-mesh/profile-v1.md`.
 /// Decoding borrows the vertex and triangle byte sections, validates all
 /// triangle indices, and performs no heap allocation on the accepted path.
 ///

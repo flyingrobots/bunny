@@ -24,7 +24,7 @@ This plan covers `FixedMat2`, `FixedMat3`, `FixedMat4`, `FixedAffine2`, and
 
 Normal, bounds, and unprojection semantics are out of scope (viewport mapping
 is covered by the coordinate-law test plan) until later
-roadmap slices expose those APIs. The projection builders (`try_orthographic`,
+tasks expose those APIs. The projection builders (`try_orthographic`,
 `try_perspective`, `ProjectionError`) and the look-at builder
 (`try_look_at`, `LookAtError`) are in scope.
 
