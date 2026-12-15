@@ -62,6 +62,13 @@ Native `f32` and `f64` values are permitted only as boundary convenience formats
 file ingress, DTOs, debug views, renderer adapters, external API compatibility, or lossy display.
 They are not canonical geometry.
 
+**Profile-governed finite binary64 exception (`bunny.binary64.finite/v1`):** A value governed by
+a ratified Bunny binary64 profile (`Binary64Finite` in `bunny-num`, see
+[`docs/topics/finite-binary64/`](docs/topics/finite-binary64/)) is a canonical, hash-bound
+representation for consumers that explicitly select that profile and conversion policy. It still
+is not canonical geometry, performs no binary64 arithmetic, computes its 64 bits with integer-only
+math, and restricts native `f64` to its audited boundary methods (`try_from_f64` and `to_f64`).
+
 Inside deterministic core computations:
 
 - Canonical coordinates use project-defined fixed-point values.

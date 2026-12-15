@@ -13,7 +13,8 @@
 #![deny(clippy::use_self)]
 #![deny(missing_docs)]
 
-//! Deterministic numeric profiles for Bunny graphics primitives.
+//! Deterministic numeric profiles for Bunny and downstream consumers
+//! (`FixedQ32_32` fixed-point math and `bunny.binary64.finite/v1`).
 //!
 //! The default `std` feature links `std`. Without it the crate is `no_std` and uses only
 //! `core`, with the same public items and the same bits.
@@ -26,6 +27,7 @@ extern crate std;
 // dojo: allow std-env -- Cargo sets CARGO_PKG_VERSION from the workspace manifest, not the host
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub mod binary64_finite;
 pub mod ease;
 pub mod fixed_angle;
 pub mod fixed_divisor;
@@ -35,6 +37,10 @@ pub mod remap;
 pub mod u32_div_round_even;
 pub mod u32_ellipse_classify;
 
+pub use binary64_finite::{
+    Binary64Class, Binary64Finite, CanonicalText, ConversionError, ConversionOutcome,
+    ConversionPolicy, DecimalLiteral, BINARY64_FINITE_PROFILE_ID,
+};
 pub use ease::EASE_CONTRACT_ID;
 pub use fixed_angle::FixedAngle;
 pub use fixed_divisor::FixedDivisor;

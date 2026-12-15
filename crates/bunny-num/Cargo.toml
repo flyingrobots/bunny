@@ -1,6 +1,6 @@
 [package]
 name = "bunny-num"
-description = "Deterministic numeric profiles for Bunny graphics primitives."
+description = "Deterministic numeric profiles for Bunny and downstream consumers (Q32.32 fixed-point and finite binary64)."
 authors.workspace = true
 categories = ["game-development", "graphics", "mathematics"]
 edition.workspace = true
@@ -8,7 +8,7 @@ keywords = ["bunny", "fixed-point", "q32", "deterministic"]
 license.workspace = true
 readme = "README.md"
 repository.workspace = true
-rust-version.workspace = true
+rust-version = "1.88"
 version.workspace = true
 
 [lib]

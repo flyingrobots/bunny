@@ -34,7 +34,7 @@ simulates, renders, edits, stores, or presents those results.
 
 Bunny owns:
 
-- fixed-point numeric law, rounding, checked ingress, and golden vectors
+- fixed-point numeric law, versioned numerical profiles (`bunny.binary64.finite/v1`), rounding, checked ingress, and conformance corpora
 - linear algebra primitives, coordinate transforms, and orientation math
 - geometry shapes, predicates, degeneracy policy, and bounds utilities
 - ray, closest-point, overlap, swept, and contact-query algorithms
@@ -101,18 +101,22 @@ policy from their consumers.
 
 ### Numeric Law
 
-`bunny-num` owns the canonical Q32.32 scalar profile. Its job is to make the
-raw numeric truth boring: deterministic rounding, explicit construction policy,
-fallible float ingress, documented overflow behavior, and raw-value equality.
-The detailed arithmetic contract lives in `docs/NUMERIC_CONSTITUTION.md`.
+`bunny-num` owns Bunny's versioned numerical profiles for the ecosystem: the
+canonical Q32.32 fixed-point profile and the finite binary64 profile
+(`bunny.binary64.finite/v1`). Its job is to make numeric truth boring and
+shared: bounded lossless literal parsing, exact classification, deterministic
+rounding, explicit conversion policies, policy-aware canonical text, fallible
+float boundaries, documented overflow behavior, raw-bit equality, and
+language-neutral conformance vectors. The detailed contract lives in
+`docs/NUMERIC_CONSTITUTION.md` and `docs/topics/finite-binary64/`.
 
 Current surface:
 
-- `FixedQ32_32`
+- `FixedQ32_32` (Q32.32 fixed-point arithmetic, ties-to-even rounding, float boundaries)
+- `DecimalLiteral`, `Binary64Finite`, `Binary64Class`, `ConversionPolicy`, `ConversionOutcome`,
+  `ConversionError`, and `format_canonical` (`bunny.binary64.finite/v1`)
+- language-neutral JSON Lines conformance corpus (`crates/bunny-num/corpus/binary64_finite_v1.jsonl`)
 - raw round-trip and golden-vector tests
-- deterministic arithmetic operators
-- fallible float ingress through `try_from_f32`
-- compatibility egress and diagnostic float helpers
 
 Open work:
 

@@ -61,7 +61,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes and the [GitHub issues and mi
 
 | Crate | What it does |
 | --- | --- |
-| `bunny-num` | Deterministic scalar profile and `FixedQ32_32` helpers. |
+| `bunny-num` | Versioned deterministic numeric profiles: `FixedQ32_32` fixed-point math and `bunny.binary64.finite/v1` bounded decimal literal conversion and canonical formatting (`rust-version = "1.88"`). |
 | `bunny-linalg` | Fixed-point 2D/3D vectors, unit-vector invariants, checked matrices, affine transforms, projection and look-at matrices, and viewport mapping. |
 | `bunny-geom` | Validated rays, AABBs, spheres, and fixed/float conversion boundaries. |
 | `bunny-query` | Deterministic ray intersections, closest-point solvers, and ray-tracing kernels. |
