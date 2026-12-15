@@ -15,7 +15,7 @@ path = "src/lib.rs"
 workspace = true
 
 [dependencies]
-bunny-num = { path = "../bunny-num", version = "0.7.1" }
+bunny-num = { path = "../bunny-num", version = "0.8.0" }
 hex = "0.4"
 pollster = "0.4"
 serde = { version = "1", features = ["derive"] }
